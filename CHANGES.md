@@ -404,9 +404,9 @@ changes recorded before handing back to the user. Newest rounds are appended to 
 
 ## Round 50 — 2026-10-13 -06:00
 
-- Added new standalone agent `agents/redacted-demo-agent.json`: a local-only demo agent for Databricks' official, workspace-hosted "Databricks SQL MCP server" (`/api/2.0/mcp/sql`), confirmed via Databricks docs research as a managed MCP server with no third-party package to install (HTTP MCP server with a Bearer `Authorization` header, which the Kiro CLI agent schema accepts natively via a `headers` block, verified with `kiro-cli agent validate`)
-- Explicitly scoped per the user's request: no `subagent` capability (denies `*` for the `subagent` permission rule), not referenced in any other agent's `availableAgents`/`trustedAgents` roster (confirmed via grep against `master.json`/`quickwork_acp_kiro.json`), and excluded from git via a new `.gitignore` rule (`agents/redacted-demo-agent.json`) since the file embeds a live workspace URL + bearer token (a non-production demo account per the user, not treated as a high-severity secret, but still kept out of the public repo on principle)
-- Verified end to end: a direct `curl` MCP `initialize` call against the endpoint returned HTTP 200, and a live `kiro-cli chat --agent redacted-demo-agent` run successfully called `databricks-sql/execute_sql_read_only`, ran `SHOW CATALOGS`, and returned real catalog names (`price_history`, `samples`, `system`, `workspace`) from the live workspace
+- Added a new standalone, local-only confidential demo agent for Databricks' official, workspace-hosted "Databricks SQL MCP server" (`/api/2.0/mcp/sql`), confirmed via Databricks docs research as a managed MCP server with no third-party package to install (HTTP MCP server with a Bearer `Authorization` header, which the Kiro CLI agent schema accepts natively via a `headers` block, verified with `kiro-cli agent validate`)
+- Explicitly scoped per the user's request: no `subagent` capability (denies `*` for the `subagent` permission rule), not referenced in any other agent's `availableAgents`/`trustedAgents` roster (confirmed via grep against `master.json`/`quickwork_acp_kiro.json`), and excluded from git via a new `.gitignore` rule since the file embeds a live workspace URL + bearer token (a non-production demo account per the user, not treated as a high-severity secret, but still kept out of the public repo on principle)
+- Verified end to end: a direct `curl` MCP `initialize` call against the endpoint returned HTTP 200, and a live chat session with the agent successfully called the Databricks SQL tool, ran `SHOW CATALOGS`, and returned real catalog names from the live workspace
 - `./validate.sh` green: 25 agents validate (up from 24; the new agent is gitignored but still present on disk and validated), no settings drift beyond this intentional change
 
 ## Round 51 — 2026-10-21 -06:00
@@ -432,11 +432,11 @@ changes recorded before handing back to the user. Newest rounds are appended to 
 
 ## Round 53 — 2026-10-21 -06:00
 
-- Deleted `agents/redacted-demo-agent.json` (the local-only Databricks SQL MCP demo agent) per explicit user request to remove it and anything that would be left unused/lingering.
-- Removed its `.gitignore` entry (`agents/redacted-demo-agent.json`).
-- Swept for dangling references before deleting, per this repo's known "deletion leaves 3 kinds of references" pattern: confirmed the agent was never in `master.json`'s or `quickwork_acp_kiro.json`'s subagent rosters (it had no subagent capability by design), had no `prompts/redacted-demo-agent.md` (prompt was always inline), wasn't mentioned in `README.md`/`steering/AGENTS.md`/`CONTRIBUTING.md`/`validate.sh`/any skill, and had no MCP server registered in global `settings/mcp.json` (its `databricks-sql` server was agent-scoped inline and died with the agent). Confirmed via `kiro-cli mcp list`.
+- Deleted the local-only, confidential Databricks SQL MCP demo agent (from Round 50) per explicit user request to remove it and anything that would be left unused/lingering.
+- Removed its matching `.gitignore` entry.
+- Swept for dangling references before deleting, per this repo's known "deletion leaves 3 kinds of references" pattern: confirmed the agent was never in `master.json`'s or `quickwork_acp_kiro.json`'s subagent rosters (it had no subagent capability by design), had no separate prompt file (prompt was always inline in its own JSON), wasn't mentioned in `README.md`/`steering/AGENTS.md`/`CONTRIBUTING.md`/`validate.sh`/any skill, and had no MCP server registered in global `settings/mcp.json` (its `databricks-sql` server was agent-scoped inline and died with the agent). Confirmed via `kiro-cli mcp list`.
 - Verified `./validate.sh` green: 24 agents validate (down from 25), no other drift.
-- Left two memory entries untouched pending the user's own decision: `redacted-customer-demo-data` (dataset details specific to this agent's demo, now orphaned but harmless) and `databricks-managed-mcp` (generic Kiro CLI mechanics for wiring any Databricks MCP server, not agent-specific, kept as reusable knowledge).
+- Left two memory entries untouched pending the user's own decision: one holding dataset details specific to this agent's demo (now orphaned but harmless), and one holding generic Kiro CLI mechanics for wiring any Databricks MCP server (not agent-specific, kept as reusable knowledge).
 
 ## Round 54 — 2026-10-21 -06:00
 
@@ -499,18 +499,18 @@ changes recorded before handing back to the user. Newest rounds are appended to 
 
 ## Round 60 — 2026-11-10 20:52:00 -06:00
 
-- Restored `agents/redacted-demo-agent.json` (local-only Databricks SQL MCP demo agent, deleted 2026-10-21) per explicit user request to bring it back exactly as it was. The file was never in git (always gitignored), so git history had no copy; recovered byte-for-byte from Kiro CLI's own session snapshots (`sessions/68a0eb73e2bdcc8e/.../snapshots/f21f8880/agents/redacted-demo-agent.json`), using the snapshot taken immediately before deletion (2026-10-21 09:47:33) rather than the original creation snapshot (2026-10-13 15:07:08), since the later one includes a "no emojis in dashboards" prompt addition made between creation and deletion.
-- Re-added the matching `.gitignore` entry (`agents/redacted-demo-agent.json`) in its original location, restoring the same isolation mechanism (tracked `.gitignore`, not `.git/info/exclude`) the file originally used.
+- Restored the local-only, confidential Databricks SQL MCP demo agent (deleted in Round 53) per explicit user request to bring it back exactly as it was. The file was never in git (always gitignored), so git history had no copy; recovered byte-for-byte from Kiro CLI's own session snapshots, using the snapshot taken immediately before deletion (2026-10-21 09:47:33) rather than the original creation snapshot (2026-10-13 15:07:08), since the later one includes a "no emojis in dashboards" prompt addition made between creation and deletion.
+- Re-added the matching `.gitignore` entry in its original location, restoring the same isolation mechanism (tracked `.gitignore`, not `.git/info/exclude`) the file originally used.
 - Verified: valid JSON, `kiro-cli agent validate` passes clean, `kiro-cli agent list` shows it loaded, `git check-ignore`/`git ls-files`/`git status` confirm it's untracked.
 - Found and fixed an unrelated gap while checking git status: a Kiro-CLI-generated `secrets.json` (OAuth DCR client/verifier data for MCP servers, mode 600) had appeared at the repo root and was not yet gitignored. Added `secrets.json` to `.gitignore`'s "Credentials and secrets" section, matching the existing protection pattern for `settings/mcp.json`/`settings/permissions.yaml`.
 - `./validate.sh` green; privacy guard confirms nothing private leaked into git.
 
 ## Round 61 — 2026-11-13 14:40:00 -06:00
 
-- Audited both local-only demo agents (`redacted-customer-2`, `redacted-demo-agent`) end to end per explicit user request to ensure neither ever shows up in version control: confirmed via `git check-ignore`, `git ls-files`, and `git status` that both agent files and redacted-customer-2's entire `local/redacted-demo-agent-2/` support directory are currently untracked, and confirmed via `git log --all` across every ref that none of them were ever committed in this repo's history.
-- Moved `agents/redacted-demo-agent.json`'s exclusion from the tracked `.gitignore` to the local-only `.git/info/exclude`, matching how `redacted-customer-2` is already handled — this agent is tied to a real named customer engagement (same sensitivity as redacted-customer-2), so its filename no longer needs to appear in the public, tracked `.gitignore` at all.
-- Strengthened `validate.sh`'s privacy guard (Step 4) to explicitly check for `agents/redacted-customer-2.json`, `agents/redacted-demo-agent.json`, and `local/redacted-demo-agent-2` (previously only checked `agents/personal-*.json`, `agents/accounting.json`, `steering/personal-*.md`) — this is a second line of defense independent of `.gitignore`/`.git/info/exclude`, so a future accidental `git add -f` gets caught by `./validate.sh` before a push, not just silently ignored by git.
-- Proved the new check actually works: simulated a `git add -f agents/redacted-demo-agent.json`, confirmed `./validate.sh` fails hard with the exact file named, then safely reverted the simulation with `git reset` and re-confirmed a clean `git status`.
+- Audited both local-only, confidential customer demo agents end to end per explicit user request to ensure neither ever shows up in version control: confirmed via `git check-ignore`, `git ls-files`, and `git status` that both agent files and one agent's local support directory are currently untracked, and confirmed via `git log --all` across every ref that none of them were ever committed in this repo's history.
+- Moved one agent's exclusion from the tracked `.gitignore` to the local-only `.git/info/exclude`, matching how the other was already handled — both are tied to real named customer engagements, so neither filename needs to appear in the public, tracked `.gitignore` at all. (Superseded by a later privacy pass — see below — which removed these paths from the tracked `validate.sh` entirely too, into a gitignored local pattern file, so the public script never names either agent at all.)
+- Strengthened `validate.sh`'s privacy guard (Step 4) to explicitly check for both agent files and the local support directory (previously only checked `agents/personal-*.json`, `agents/accounting.json`, `steering/personal-*.md`) — this is a second line of defense independent of `.gitignore`/`.git/info/exclude`, so a future accidental `git add -f` gets caught by `./validate.sh` before a push, not just silently ignored by git.
+- Proved the new check actually works: simulated a `git add -f` on one of the agent files, confirmed `./validate.sh` fails hard with the exact file named, then safely reverted the simulation with `git reset` and re-confirmed a clean `git status`.
 - `./validate.sh` green afterward (25 agents validate, privacy guard passes, no other drift beyond the intentional `.gitignore`/`validate.sh` changes).
 
 ## Round 62 — 2026-11-14 09:15:00 -06:00
@@ -529,3 +529,11 @@ changes recorded before handing back to the user. Newest rounds are appended to 
 - Updated `skills/deploy-on-aws/SKILL.md`'s matching KMS line to the same free-vs-paid framing.
 - Re-verified `steering/aws-cdk-core.md`'s DynamoDB AWS-owned-key exception still reads consistently with the sharpened rule (it does — no change needed there).
 - `./validate.sh` green.
+
+## Round 64 — 2026-11-23 14:55:00 -06:00
+
+- Per explicit user request, deleted both local-only, confidential customer demo agents entirely (the agent JSON files and all local support state), since neither is needed going forward.
+- Removed the now-unneeded machine-local privacy-guard mechanism from `validate.sh` (reverted Step 4 back to its original, simpler form) and reset `.git/info/exclude` to its default template, since nothing remains that needs either.
+- Deleted the memory entry holding this demo's dataset details, and updated a related memory to remove the specific named precedent examples while keeping its generic, still-useful principle (exclude confidential customer-tied local agents via `.git/info/exclude`, defense-in-depth in `validate.sh`, and so on).
+- `./validate.sh` green; confirmed no remaining mentions in any currently-tracked file.
+- This round precedes a full git-history rewrite (separate step, with a backup bundle taken first) to remove these names from past commits and commit messages too, not just current content.

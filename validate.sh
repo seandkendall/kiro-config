@@ -10,8 +10,8 @@
 #   2. Agents that fail kiro-cli's schema validation
 #   3. Bash syntax errors in import.sh and validate.sh
 #   4. Privacy guard regressions: any tracked file matching the
-#      personal-* gitignore patterns, or either local-only demo agent
-#      (redacted-customer-2, redacted-demo-agent) and redacted-customer-2's local support directory
+#      personal-* gitignore patterns
+#
 #
 # This is NOT a CI/CD pipeline — it's a local script you run yourself.
 # The only deployment method for projects is still `deploy.sh` (per
@@ -96,10 +96,6 @@ echo "Step 4: Privacy guard check..."
 LEAKS=$(cd "$KIRO" && git ls-files \
   'agents/personal-*.json' \
   'agents/accounting.json' \
-  'agents/redacted-customer-2.json' \
-  'agents/redacted-demo-agent.json' \
-  'local/redacted-demo-agent-2' \
-  'local/redacted-demo-agent-2/*' \
   'steering/personal-*.md' 2>/dev/null \
   | grep -v 'steering/personal-rules-protocol.md' || true)
 
