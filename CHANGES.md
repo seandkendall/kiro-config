@@ -586,3 +586,21 @@ changes recorded before handing back to the user. Newest rounds are appended to 
 - Reviewed `settings/cli.json`'s CLI-mutated drift per the mandatory Settings Change Confirmation rule; kept the new `chat.workflowMonitor.mouseEnabled` flag and the `claude-sonnet-5.5` timestamp update, reverted `claude-fable-5.1`'s timestamp to its last-committed value per the user's standing preference (saved as repo memory `never-commit-fable-lastused`)
 - Added a `CHANGELOG.md` 0.35.4 entry covering the Google Workspace migration attempt and the settings/gitignore changes
 - Ran `./validate.sh` clean
+
+## Round 71 — 2026-11-27 12:32:53 -06:00
+
+- Deep research across Kiro CLI/IDE/Models/General changelogs (past 2 months) and every connected MCP server, via 4 parallel `research` subagent dispatches, with the highest-impact claims independently re-verified (not just trusted) before acting
+- Replaced the archived, unmaintained `@modelcontextprotocol/server-github` npm package with GitHub's official remote server (`https://api.githubcopilot.com/mcp/`, bearer-token auth) in `agents/master.json`, `research.json`, `devops.json`, `accounting.json`, `ios.json` — tested live, confirmed real authenticated response
+- Switched all 18 agent JSONs with `aws-mcp-server` from the loose `mcp-proxy-for-aws@latest` to the version-pinned `mcp-proxy-for-aws-cli@latest` distribution AWS recommends for CLI/uvx use — verified connect+listTools against the live endpoint
+- Fixed the dead `generate_image` tool reference (removed from Bedrock Image MCP 0.5.0 along with Nova Canvas) in `agents/master.json` and `skills/mcp-tool-discovery/SKILL.md`; also fixed a separately-stale `sequentialthinking` MCP reference in the same skill file (that server was removed from this config long ago in favor of the native `thinking` tool)
+- Updated `skills/amazon-bedrock/references/model-invocation.md` to replace retired Claude 3.x model ID examples (retired from Bedrock Nov 13–27, 2026) with current Claude Haiku 4.5/Sonnet 5.5 examples
+- Fixed `README.md`'s GitHub MCP server table row (previously claimed `ai-builder`/`google-workspace`/`quickwork_acp_kiro` use it; none actually do — `quickwork_acp_kiro.json` is gone, only a gitignored `.bak` remains) and removed GitHub from the `npx` tooling requirement row (it's pure HTTP now)
+- Added `OPT_OUT_INSTRUMENTATION` to `agents/shopify.json`'s `shopify-dev-mcp` env block, opting out of newly-added Shopify AI Toolkit telemetry
+- Added a Playwright 1.65 `useDefineForClassFields` Page Object breaking-change note to `steering/development-quality-gates.md` and `skills/testing-patterns/SKILL.md`
+- Added CloudWatch Application Signals' new dynamic-instrumentation/live-snapshot-debugging capability to `agents/signals.json`'s EXPERTISE list
+- Added a disambiguation note to `steering/aws-agent-toolkit.md` distinguishing the new AgentCore MCP server `web_search` tool from the existing Gateway Web Search connector
+- Attempted migrating `agents/frontend.json`'s `figma` server from the 5-months-stalled Framelink package to Figma's official remote MCP server; live test failed with an immediate `Unauthorized` at the connect step rather than triggering OAuth discovery — reverted to the working Framelink setup and documented the finding in memory `figma-official-mcp-connect-unauthorized` for a future attempt
+- Confirmed `21st-dev-magic`'s `TWENTY_FIRST_API_KEY` is dead (`mcp.log`: "API key is missing or was reset") — opened `21st.dev/mcp` for the user to get a fresh one; not yet fixed, pending that key
+- Confirmed `kirodotdev/Kiro#12259` (the `oauth.clientSecret` bug blocking the official Google Workspace MCP servers) is still open — no change to the `google-workspace` fallback
+- Fixed a JSON-corrupting literal newline introduced by an editing tool in `agents/signals.json` mid-round; caught by `validate.sh` before commit
+- Cleaned up all test servers, scripts, and logs created during verification (`github-test` workspace MCP entry, `/tmp/aws-mcp-warm.log`, `/tmp/aws-test*`, `/tmp/figma-test.log`)

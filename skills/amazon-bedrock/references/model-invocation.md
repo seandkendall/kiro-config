@@ -95,7 +95,7 @@ Refer to the latest AWS documentation on Bedrock InvokeModel for current request
 
 Model ID format determines how requests are routed:
 
-- In-region (base model ID): e.g., `anthropic.claude-3-haiku-20240307-v1:0` — single-region invocation, only for models with In-Region availability in your region
+- In-region (base model ID): e.g., `anthropic.claude-haiku-4-5-20251001-v1:0` — single-region invocation, only for models with In-Region availability in your region (the Claude 3.x base model IDs this example used to cite, e.g. `claude-3-haiku-20240307-v1:0`, were retired from Bedrock Nov 13–27, 2026)
 - Geo cross-region (inference profile): e.g., `us.anthropic.claude-sonnet-4-6` — routes within a geography (US, EU, APAC). Required for many newer models, even for standard on-demand invocation
 - Global cross-region (inference profile): e.g., `global.anthropic.claude-sonnet-4-6` — routes to any commercial region where the model is available, for maximum throughput
 - Provisioned throughput: ARN format `arn:aws:bedrock:<region>:<account-id>:provisioned-model/<id>`
@@ -165,12 +165,12 @@ Bedrock reserves quota at request start based on total input tokens (including c
 2. **Dynamic adjustment**: Bedrock releases unused reserved tokens as output is generated
 3. **Final settlement**: `InputTokenCount + CacheWriteInputTokens + (OutputTokenCount × burndown rate)` — `CacheReadInputTokens` do not count toward final settlement
 
-**Burndown rate**: Anthropic Claude 3.7+ models have a **5x burndown rate** for output tokens — 1 output token = 5 quota tokens at settlement. All other models: 1x.
+**Burndown rate**: Anthropic Claude models with extended thinking (Sonnet 4.6+, Opus 5.5, Sonnet 5.5) have a **5x burndown rate** for output tokens — 1 output token = 5 quota tokens at settlement. All other models: 1x. (The Claude 3.7+ framing this used to use is outdated now that the Claude 3.x family is retired from Bedrock — the rate applies by extended-thinking capability, not by the old version number.)
 
 **Impact of unset max_tokens** (Claude Sonnet example): With 500 input tokens:
 
 - `max_tokens=1000`: reserves 1,500 tokens → ~1,333 concurrent requests from 2M TPM
-- `max_tokens` unset (defaults to model max): reserves based on model's max output — e.g. 8,192 for Claude 3.5 Sonnet v2, up to 64K for Claude 3.7 Sonnet/4.x with extended thinking → as few as ~31 concurrent requests from 2M TPM
+- `max_tokens` unset (defaults to model max): reserves based on model's max output — e.g. 8,192 for Claude Haiku 4.5, up to 64K for Claude Sonnet 5.5/Opus 5.5 with extended thinking → as few as ~31 concurrent requests from 2M TPM
 - **Massive difference** in concurrent capacity from one parameter (up to 43x with 64K models)
 
 Right-size `max_tokens` to your expected output length. Use CloudWatch `OutputTokenCount` metrics to calibrate.

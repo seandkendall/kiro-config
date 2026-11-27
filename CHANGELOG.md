@@ -5,6 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.35.5] - Dependency audit: replaced archived GitHub MCP server, AWS proxy package, stale tool/model references
+
+### Changed
+
+- `agents/master.json`, `research.json`, `devops.json`, `accounting.json`, `ios.json`: replaced the archived,
+  unmaintained `@modelcontextprotocol/server-github` npm package with GitHub's official remote MCP server
+  (`https://api.githubcopilot.com/mcp/`, bearer-token auth via `headers`)
+- All 18 agent JSONs using `aws-mcp-server`: switched from `mcp-proxy-for-aws@latest` (loose library
+  distribution) to `mcp-proxy-for-aws-cli@latest` (version-pinned CLI distribution AWS recommends for
+  CLI/uvx use)
+- `agents/shopify.json`: added `OPT_OUT_INSTRUMENTATION` to opt out of newly-added Shopify AI Toolkit
+  telemetry in `@shopify/dev-mcp`
+- `agents/signals.json`: added CloudWatch Application Signals' new dynamic-instrumentation/live-snapshot
+  debugging capability to the EXPERTISE list
+- `README.md`: fixed the GitHub MCP server table row (removed agents that don't actually use it, noted the
+  new official-server transport) and removed GitHub from the `npx` tooling requirement row
+
+### Fixed
+
+- `agents/master.json`, `skills/mcp-tool-discovery/SKILL.md`: removed the dead `generate_image` tool
+  reference (removed from Bedrock Image MCP 0.5.0 along with Nova Canvas); also fixed a separately-stale
+  `sequentialthinking` MCP reference in the same skill file
+- `skills/amazon-bedrock/references/model-invocation.md`: replaced retired Claude 3.x model ID examples
+  (retired from Bedrock Nov 13–27, 2026) with current Claude Haiku 4.5/Sonnet 5.5 examples
+
+### Added
+
+- `steering/development-quality-gates.md`, `skills/testing-patterns/SKILL.md`: Playwright 1.65
+  `useDefineForClassFields` Page Object breaking-change note
+- `steering/aws-agent-toolkit.md`: disambiguation note between the AgentCore MCP server's new `web_search`
+  tool and the existing Gateway Web Search connector
+
 ## [0.35.4] - Google Workspace MCP migration attempt, legacy fallback restored
 
 ### Changed

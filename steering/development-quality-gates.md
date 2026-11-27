@@ -179,6 +179,15 @@ they run in the same `pytest --cov` / `npx vitest --coverage` invocation, no sep
 **Coverage**: Target 100%. Use `playwright-coverage` or Chromium V8 coverage with `monocart-coverage-reports`.
 **Accessibility**: Use `@axe-core/playwright` library inside specs (no separate a11y MCP needed).
 **Parallel**: For multiple browser sessions via the Playwright MCP, pass `--isolated` to avoid the persistent-profile single-browser lock.
+**Page Object fields (Playwright 1.65+)**: TypeScript class fields now follow `useDefineForClassFields` from `tsconfig.json`, same as `tsc`. A Page Object that initializes a locator field inline from a constructor-parameter property fails at runtime (`Cannot read properties of undefined`), because the field initializer runs before the constructor body:
+```ts
+class LoginPage {
+  readonly submit = this.page.getByRole('button', { name: 'Submit' }); // breaks
+  constructor(private readonly page: Page) {}
+}
+```
+Fix: move locator initialization into the constructor body, or set `"useDefineForClassFields": false` in `tsconfig.json`.
+**Node version**: Playwright no longer tests against Node 20 (use 22, 24, or 26) — matches this project's Node 22.22+ baseline.
 
 ## Documentation Requirements
 

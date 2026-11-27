@@ -69,8 +69,8 @@ After `tool_search` activates a matched tool, invoke it with **just the `tool_na
 | Generate UI components from a description         | `21st-dev-magic`                  | `/ui ...`                           |
 | Pull Figma layout                                 | `figma`                           | various                             |
 | Read Google Docs/Sheets                           | `google-drive`                    | `search_files`, `read_file_content` |
-| Generate an image                                 | `bedrock-image-mcp-server`        | `generate_image`                    |
-| Sequential reasoning / planning                   | `sequentialthinking`              | `sequentialthinking`                |
+| Generate an image                                 | `bedrock-image-mcp-server`        | `generate_image_sd35`               |
+| Sequential reasoning / planning                   | native built-in `thinking` tool   | not an MCP server — see README's "Native, not MCP" note |
 
 ## When to Fall Back to CLI
 

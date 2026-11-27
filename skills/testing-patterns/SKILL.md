@@ -70,3 +70,4 @@ test('has no accessibility violations', async () => {
 - Auth: `storageState` set up once in a setup project, never a UI login flow per test (see `development-quality-gates.md` → "Playwright E2E Standards")
 - Waiting: `page.waitForResponse()` / `page.route()` to intercept and wait on network calls, never `page.waitForTimeout(ms)`
 - Structure: `tests/e2e/*.spec.ts`, `tests/e2e/pages/*.ts`
+- Page Object fields (Playwright 1.65+): initialize locator fields in the constructor body, not as inline field initializers reading a constructor-parameter property (`readonly submit = this.page.getByRole(...)` breaks under `useDefineForClassFields`) — see `development-quality-gates.md` → "Playwright E2E Standards"

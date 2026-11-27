@@ -43,6 +43,7 @@ This applies to every tool listed above, not just `search_documentation` — the
 - When working with infrastructure, follow AWS Well-Architected Framework principles.
 - For newly released services that may not be in training data, use the AWS docs-search tool (topic `current_awareness` or `reference_documentation`) to get correct current API syntax rather than guessing.
 - For AgentCore Gateway work specifically: prefer the built-in **Connectors** (Web Search Tool, Amazon Bedrock Managed Knowledge Bases) over hand-rolled MCP servers, and prefer fronting an AgentCore Runtime agent with a Gateway (**AgentCore Runtime target**, aka "Agent target") over connecting to the Runtime endpoint directly. Full guidance, setup code, and IAM policies: `skills/amazon-bedrock/references/agentcore-gateway.md`.
+- **Two separate web-search paths exist — don't duplicate the capability.** The `amazon-bedrock-agentcore-mcp-server` MCP server (used by `ai-builder`, `accounting`) added its own `web_search` tool (opt-in via `AGENTCORE_ENABLE_TOOLS=web_search`, backed by AgentCore's `InvokeWebSearch` API). This is distinct from the Gateway's **Web Search Tool connector** mentioned above. Use the MCP-server tool when working locally/conversationally through this agent's own MCP tools; use the Gateway connector when building a deployed AgentCore Runtime agent that needs web search as one of its own Gateway-fronted tools. Don't wire up both for the same agent.
 
 ## AWS Support API Guard
 
