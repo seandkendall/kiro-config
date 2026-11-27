@@ -186,3 +186,102 @@ not a template or code problem -- do not try to work around it by shrinking the 
 package or retrying with tuned multipart settings; those don't fix a severed/throttled
 TCP path and only burn more time confirming what the pre-flight check would have shown
 in 10 seconds.
+
+---
+
+## 7. Failures inside an async workflow are invisible in the X-Ray trace list (verified 2026-11-24)
+
+Applies whenever the build prompt says errors must be visible in X-Ray / Traces, and the
+failing work runs after the HTTP response (an EventBridge rule invoking a Lambda). Nothing here fails at deploy time. It only shows when someone opens the console
+after a real failure.
+
+**What happens.** The submit request is `POST /claims`, an API Gateway root segment that
+returns 200. The EventBridge hop carries the trace header, so the workflow Lambda's
+segments join that same trace (the row shows a short Response Time and a long Duration).
+The CloudWatch **Trace status** column, and `HasFault`/`HasError` in
+`get-trace-summaries`, come from the **root segment only**. So a faulted subsegment
+deep in the workflow still shows as a green **OK** row. When the handler catches the
+exception (to avoid retries), the invocation also reports success, so the workflow's own
+service-map node and the Lambda `Errors` metric stay clean. A Bedrock 4xx shows on the
+`bedrock-runtime` node as an *error*, not a *fault*.
+
+Catching the exception inside the handler (so it does not retry) makes this
+worse, because nothing escapes to flag anything.
+
+**Fix, three parts. Do all three:**
+
+1. **Record the exception on the subsegment** where it happened, so the detailed trace
+   shows a red segment with the stack:
+
+   ```python
+   import traceback
+
+   with tracer.provider.in_subsegment("extract-receipt") as seg:
+       try:
+           ...
+       except Exception as exc:
+           if seg:
+               seg.put_annotation("extractionFailed", True)
+               seg.add_exception(exc, traceback.extract_tb(exc.__traceback__))
+   ```
+
+2. **Publish a standalone failure trace whose root segment is a fault.** This is the
+   part that makes a **Fault** row appear in the trace list and a red node in the service
+   map. Call it exactly once, from the code path that records the failure on the item, not from
+   a retry loop or a generic `except` that can run twice. `xray:PutTraceSegments` is already granted by
+   `AWSXrayWriteOnlyAccess`, which SAM attaches when `Tracing: Active` is set.
+
+   ```python
+   import json, os, secrets, time
+
+   xray = boto3.client("xray")  # create after Tracer() so boto3 is already patched
+
+   def emit_failure_trace(item_id: str, error: str) -> str | None:
+       try:
+           now = time.time()
+           trace_id = f"1-{int(now):08x}-{secrets.token_hex(12)}"
+           document = {
+               "name": "<app>-failures",
+               "id": secrets.token_hex(8),
+               "trace_id": trace_id,
+               "start_time": now - 0.001,
+               "end_time": now,
+               "fault": True,
+               "http": {
+                   "request": {"method": "POST", "url": f"https://<app>/items/{item_id}/extract"},
+                   "response": {"status": 500},
+               },
+               "annotations": {"failed": True, "itemId": item_id},
+               "metadata": {"default": {"error": error, "originalTrace": os.environ.get("_X_AMZN_TRACE_ID", "")}},
+               "cause": {"working_directory": "/", "exceptions": [
+                   {"id": secrets.token_hex(8), "message": error, "type": "ExtractionError"}]},
+           }
+           xray.put_trace_segments(TraceSegmentDocuments=[json.dumps(document)])
+           return trace_id
+       except Exception:  # diagnostics must never break the workflow
+           logger.exception("Could not publish failure trace")
+           return None
+   ```
+
+   Log the returned trace id and put the original trace in metadata so the two can be
+   linked. A synthetic probe can be sent with
+   `aws xray put-trace-segments --trace-segment-documents '<json>'`; it showed
+   `HasFault: true` in `get-trace-summaries` after about 25 seconds.
+
+3. **Add an `AWS::XRay::Group`** with a filter such as
+   `annotation.failed = true OR annotation.extractionFailed = true`, so the console's
+   group filter lists only failures. Also add a `AWS::XRay::SamplingRule` with
+   `FixedRate: 1.0` so demo traffic is never sampled out.
+
+**Finding it afterwards.** In the CloudWatch trace list, look for the **Fault** row. These
+filter expressions work: `annotation.<name> = true` (matches subsegment annotations) and
+`service("bedrock-runtime") { error = true }`. These return nothing even though
+subsegments are faulted: `fault = true`, and `service("<function name>") { fault = true }`.
+To inspect segments from the CLI, `aws xray batch-get-traces --trace-ids <id>`, then walk
+each `Segments[].Document` JSON and print `fault`/`error`/`cause` per subsegment.
+
+**Fail fast when the prompt says "do not retry".** Catch the model error in the handler,
+record it on the item, and set the Bedrock client to
+`Config(retries={"max_attempts": 1, "mode": "standard"})`, otherwise botocore retries on its
+own. Alarm on a custom metric such as `ClaimsFailed`, because a caught exception leaves the
+Lambda `Errors` metric at zero.

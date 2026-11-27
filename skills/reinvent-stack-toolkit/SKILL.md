@@ -13,7 +13,9 @@ specific value live if it actually fails at build or deploy time** (a stale ARN,
 rejected model ID, a changed API shape). If something here turns out stale, fix it here
 and bump the date, so the next build doesn't re-pay the same research cost.
 
-**Observability is not covered here.** The build prompt specifies it per project.
+**What to instrument is not covered here.** The build prompt specifies it per project.
+How X-Ray and CloudWatch behave for async workflows, and how to make a
+failure visible in the trace list, is covered in `references/pitfalls.md` item 7.
 
 ## Verified ARNs & versions (quick reference)
 
@@ -24,7 +26,7 @@ deploy time, per the trust policy.
 | Value | Pinned | Scope / caveat |
 |---|---|---|
 | ADOT Lambda layer for Python | `arn:aws:lambda:<region>:901920570463:layer:aws-otel-python-<arch>-ver-1-32-0:7` (`<arch>` = `amd64` or `arm64`) | **Python 3.8-3.13 only.** This stack's Lambdas run `python3.14` -- the layer is NOT compatible, confirmed by live failure (`No module named 'aws_xray_sdk'` at cold start). Keep this ARN on file for the day this stack's Python version drops to 3.13 or earlier, or for a sibling project pinned to an older runtime. For `python3.14` today, skip ADOT entirely -- see `references/pitfalls.md` item 4 for the Powertools+`aws-xray-sdk` alternative this stack actually uses. |
-| `amazon.nova-lite-v1:0` | bare model ID (no inference profile needed) | Confirmed invokable on-demand directly via Converse in this account/region (us-east-1) as of 2026-07-14. **Correction:** `amazon.nova-lite-v2:0` does not exist in this account/region and fails Converse with `ValidationException: The provided model identifier is invalid.` The newer `amazon.nova-2-lite-v1:0` exists but is `INFERENCE_PROFILE`-only (needs `us.amazon.nova-2-lite-v1:0` or `global.amazon.nova-2-lite-v1:0`) -- `amazon.nova-lite-v1:0` is the correct bare on-demand ID. If a `ValidationException` about invalid model identifier appears again, re-run `aws bedrock list-foundation-models --query "modelSummaries[?contains(modelId,'nova')].modelId"` before trusting any pinned Nova ID here. |
+| `amazon.nova-lite-v1:0` | bare model ID (no inference profile needed) | Confirmed invokable on-demand directly via Converse in this account/region (us-east-1) as of 2026-07-14. **Correction:** `amazon.nova-lite-v2:0` does not exist in this account/region and fails Converse with `ValidationException: The provided model identifier is invalid.` The newer `amazon.nova-2-lite-v1:0` exists but is `INFERENCE_PROFILE`-only (needs `us.amazon.nova-2-lite-v1:0` or `global.amazon.nova-2-lite-v1:0`) -- `amazon.nova-lite-v1:0` is the correct bare on-demand ID. If a `ValidationException` about invalid model identifier appears again, re-run `aws bedrock list-foundation-models --query "modelSummaries[?contains(modelId,'nova')].modelId"` before trusting any pinned Nova ID here. **Reconfirmed 2026-11-24:** a build prompt that mandated `amazon.nova-lite-v2:0` deployed cleanly, then every Converse call failed with the same `ValidationException`. If a prompt mandates that ID, use it as written (the user's instruction wins), keep it in one place (a SAM parameter), and tell the user up front that it failed here before and `amazon.nova-lite-v1:0` is the verified fallback. |
 
 ## What's here
 
@@ -49,11 +51,20 @@ Full detail and fixes in `references/pitfalls.md` -- this is just the index:
    of the bare model ID, and (b) reject `inferenceConfig` fields like `temperature` as
    deprecated for that model generation. Both fail only on real invocation, never on
    deploy. Omit `inferenceConfig` unless a field is confirmed supported.
+7. A failure inside an async workflow (EventBridge to Lambda) never shows as a
+   failed row in the X-Ray trace list, because the row status comes from the API
+   Gateway root segment (200). Record the exception on the subsegment AND publish a
+   standalone failure trace with a faulted root. Do this whenever the prompt says
+   errors must be visible in X-Ray.
 
 ## Relationship to the shared skills
+
+**Never propose Lambda durable functions.** `aws-serverless-patterns.md` includes a durable
+functions section written for other agents. The reinvent agent ignores it and does not
+suggest durable functions in any design or recommendation unless the user names them first.
 
 This skill is attached only to the `reinvent` agent. `aws-serverless-patterns.md` is
 also attached and remains the authority for general Lambda/API Gateway/DynamoDB/
 EventBridge patterns shared with the CDK-based agents (DynamoDB `Decimal` requirement,
-`wait_for_callback` raw-string parsing, EventBridge envelope unwrapping and the Lambda
+EventBridge envelope unwrapping and the Lambda
 permission a rule target needs).

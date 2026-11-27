@@ -537,3 +537,52 @@ changes recorded before handing back to the user. Newest rounds are appended to 
 - Deleted the memory entry holding this demo's dataset details, and updated a related memory to remove the specific named precedent examples while keeping its generic, still-useful principle (exclude confidential customer-tied local agents via `.git/info/exclude`, defense-in-depth in `validate.sh`, and so on).
 - `./validate.sh` green; confirmed no remaining mentions in any currently-tracked file.
 - This round precedes a full git-history rewrite (separate step, with a backup bundle taken first) to remove these names from past commits and commit messages too, not just current content.
+
+## Round 65 — 2026-11-24 11:25:15 -06:00
+
+- Added items 7 and 8 to `skills/reinvent-stack-toolkit/references/pitfalls.md` (X-Ray visibility of async workflow failures, Lambda durable function pitfalls), from the re:Imburse SVS343-R build
+- Updated `skills/reinvent-stack-toolkit/SKILL.md`: index entries 7 and 8, observability line, and the Nova row (v2 model ID reconfirmed invalid 2026-11-24)
+- Added `CHANGELOG.md` entry 0.35.2; `agents/reinvent.json` was not changed
+
+## Round 66 — 2026-11-24 11:30:33 -06:00
+
+- Removed durable function content from `skills/reinvent-stack-toolkit/SKILL.md` and `references/pitfalls.md` (item 8 deleted, item 7 reworded for EventBridge to Lambda, fail-fast note kept)
+- Removed the "Lambda Durable Functions Pattern" section from the shared `skills/aws-serverless-patterns/SKILL.md` (affects `master`, `serverless`, `accounting`)
+- Updated the `reinvent` row in `README.md`; `agents/reinvent.json` had no durable references
+- Added `CHANGELOG.md` entry 0.35.3
+
+## Round 67 — 2026-11-24 11:31:16 -06:00
+
+- Restored the durable functions section in the shared `skills/aws-serverless-patterns/SKILL.md` (reverted the Round 66 removal at the user's direction)
+- Added a mandatory "never propose durable functions" rule to the `reinvent` prompt in `agents/reinvent.json` and to `skills/reinvent-stack-toolkit/SKILL.md`
+- Corrected the `CHANGELOG.md` 0.35.3 entry to match
+
+## Round 68 — 2026-11-27 09:18:10 -06:00
+
+- Debugged the `google-workspace` agent's Google Workspace MCP migration end to end (`agents/google-workspace.json`)
+- Removed a stale local-only global MCP server entry (`google-drive`, the old npm package) from `settings/mcp.json` default scope via `kiro-cli mcp remove --name google-drive --scope default`, which was silently loading alongside the new official servers and causing misleading failures
+- Fixed `agents/google-workspace.json`: added the required `drive.file` scope alongside `drive.readonly` for the drive/docs/sheets servers
+- Discovered and worked around a Kiro CLI limitation where `oauth.clientId` does not get `${VAR}` env-var expansion; switched to a hardcoded literal client ID (not a secret, safe to commit)
+- Created a new, dedicated Google Cloud project (`mcp-servers-512315`) with Drive/Docs/Sheets APIs and their MCP service variants enabled, a correctly-flagged ("Use this client for an AI-powered agent") Desktop OAuth client, Data Access scopes configured, and the account added as a test user
+- Updated `agents/google-workspace.json` with the new project's OAuth client ID and `oauth.redirectUri` overrides pinning loopback callback ports
+- Confirmed via a standalone diagnostic script (bypassing Kiro CLI, raw PKCE authorization-code exchange against Google's token endpoint) that the Google Cloud project and OAuth client are now fully correctly configured — obtained a real `access_token`/`refresh_token`
+- Confirmed the remaining blocker is an upstream Kiro CLI bug: `oauth.clientSecret` in an HTTP MCP server's config is accepted but never sent during the token exchange, which Google's Desktop OAuth client type requires; filed via `kiro-cli issue` (pre-filled GitHub issue draft opened for the user to review/submit)
+- Saved repo memory `kiro-cli-mcp-oauth-drops-client-secret` documenting this finding and the other real gotchas hit along the way
+- Cleaned up all temporary diagnostic scripts, logs, and background processes created during debugging (`/tmp/gws-*`, `/tmp/oauth_probe*.py`)
+
+## Round 69 — 2026-11-27 10:35:49 -06:00
+
+- Kept the new official Google Workspace MCP server config (`drive`/`docs`/`sheets`) in `agents/google-workspace.json` but set `"disabled": true` on all three, since they remain blocked on the upstream Kiro CLI bug (kirodotdev/Kiro#12259)
+- Restored the legacy `google-drive` npm server (`@piotr-agier/google-drive-mcp`) as the active, working transport, with `"disabled": false`
+- Updated the agent's `description`, `prompt`, and `welcomeMessage` to document the temporary fallback and the exact flip-back steps once the upstream bug is fixed
+- Reconnected the npm server's dead refresh token for account `sean` via its own `manage_accounts` tool; confirmed via `mcp.log` that `google-drive` now connects and lists tools without the prior "authorization was revoked or has expired" error
+- Posted corroborating findings (Google's `client_secret is missing` error matching kiro-cli's failure exactly) as a comment on the existing upstream bug report kirodotdev/Kiro#12259
+
+## Round 70 — 2026-11-27 11:21:45 -06:00
+
+- Verified the `google-workspace` agent's restored legacy fallback end to end by invoking it as a subagent (`invoke_sub_agent`) rather than scripting the TUI — confirmed it returns real, live Drive search results after the account reconnection in Round 69
+- Audited `.gitignore` for public-repo readiness: added entries for newer Kiro CLI runtime-state directories/files that were untracked and unignored (`cache/`, `cloud-cache/`, `enterprise-management/`, `identities/`, `session-backups/`, `session-leases/`, `session-relationships/`, `session-image-audit.csv`, `secrets.json.lock`)
+- Scanned the full staged diff for leaked credentials (none found — confirmed both apparent matches were false positives: prose mentioning "clientSecret" by name, and an unrelated `secrets.token_hex()` code example)
+- Reviewed `settings/cli.json`'s CLI-mutated drift per the mandatory Settings Change Confirmation rule; kept the new `chat.workflowMonitor.mouseEnabled` flag and the `claude-sonnet-5.5` timestamp update, reverted `claude-fable-5.1`'s timestamp to its last-committed value per the user's standing preference (saved as repo memory `never-commit-fable-lastused`)
+- Added a `CHANGELOG.md` 0.35.4 entry covering the Google Workspace migration attempt and the settings/gitignore changes
+- Ran `./validate.sh` clean

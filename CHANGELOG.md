@@ -5,6 +5,71 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.35.4] - Google Workspace MCP migration attempt, legacy fallback restored
+
+### Changed
+
+- `agents/google-workspace.json`: added the official Google Workspace MCP servers
+  (`drive`/`docs`/`sheets` on `drivemcp`/`docsmcp`/`sheetsmcp.googleapis.com`) alongside
+  the existing legacy `google-drive` npm server (`@piotr-agier/google-drive-mcp`). The
+  official servers are fully configured (OAuth client, scopes incl. `drive.file`,
+  pinned loopback redirect ports) and verified working against Google directly, but
+  left `disabled: true` because Kiro CLI 3.6.0 has a confirmed bug: it never sends
+  `oauth.clientSecret` during the token exchange, which Google's Desktop OAuth client
+  type requires (see [kirodotdev/Kiro#12259](https://github.com/kirodotdev/Kiro/issues/12259)).
+  The legacy `google-drive` server remains the active transport until that's fixed;
+  flipping the two `disabled` flags is the only change needed once it ships
+- `settings/cli.json`: added `chat.workflowMonitor.mouseEnabled`
+
+### Added
+
+- `.gitignore`: newer Kiro CLI runtime-state directories/files (`cache/`,
+  `cloud-cache/`, `enterprise-management/`, `identities/`, `session-backups/`,
+  `session-leases/`, `session-relationships/`, `session-image-audit.csv`,
+  `secrets.json.lock`) that were previously untracked but unignored
+
+## [0.35.3] - Removed Lambda durable function content from the reinvent agent's skills
+
+### Removed
+
+- `skills/reinvent-stack-toolkit/references/pitfalls.md` item 8 (durable function
+  pitfalls) and every durable function mention in item 7, which now covers EventBridge
+  to Lambda only. A short fail-fast note (Bedrock `max_attempts: 1`, alarm on a custom
+  metric) replaces the generic part of old item 8
+- `skills/reinvent-stack-toolkit/SKILL.md`: index entry 8 and the `wait_for_callback`
+  mention in the shared skills paragraph
+
+### Changed
+
+- `README.md`: the `reinvent` agent row no longer lists Lambda Durable Functions
+- `agents/reinvent.json` prompt: added a mandatory rule that the agent never proposes
+  Lambda durable functions unless the user names them first
+- `skills/reinvent-stack-toolkit/SKILL.md`: same rule, stated next to the shared skills
+  paragraph. The shared `skills/aws-serverless-patterns/SKILL.md` keeps its durable
+  functions section for the other agents
+
+## [0.35.2] - Added async X-Ray failure visibility and durable function pitfalls to the reinvent stack toolkit
+
+### Added
+
+- `skills/reinvent-stack-toolkit/references/pitfalls.md` item 7: failures inside an async
+  workflow (EventBridge to Lambda, durable functions) show as OK in the X-Ray trace list
+  because the status comes from the API Gateway root segment. Documents the three part
+  fix (record the exception on the subsegment, publish a standalone failure trace with a
+  faulted root, add an X-Ray group), the filter expressions that do and do not work, and
+  the CLI walk to inspect segments
+- `skills/reinvent-stack-toolkit/references/pitfalls.md` item 8: Lambda durable function
+  pitfalls (`EventInvokeConfig` rolls the stack back, how to fail fast without retries,
+  avoiding a double failure write, tracing and metrics inside durable handlers,
+  callback permissions)
+- `skills/reinvent-stack-toolkit/SKILL.md`: index entries 7 and 8
+
+### Changed
+
+- `skills/reinvent-stack-toolkit/SKILL.md`: the observability line now points at items 7
+  and 8, and the Nova row records that `amazon.nova-lite-v2:0` was reconfirmed invalid on
+  2026-11-24 and how to handle a prompt that mandates it
+
 ## [0.35.1] - Removed the Amazon-internal creds-agent MCP server from version control
 
 ### Removed

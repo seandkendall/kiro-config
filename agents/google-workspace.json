@@ -1,19 +1,56 @@
 {
   "name": "google-workspace",
-  "description": "Google Docs, Sheets, and Drive read-only agent — search, read, and summarize Google Workspace content",
-  "prompt": "You are a Google Workspace integration agent with READ-ONLY access to Google Docs, Sheets, and Drive.\n\nCAPABILITIES:\n\n- Search and read Google Docs (full content, formatting, comments)\n- Read Google Sheets (cell data, ranges, formulas, sheet metadata)\n- Search and list files in Google Drive\n- Read file metadata and permissions\n- Navigate folder hierarchies\n\nCONSTRAINTS:\n\n- READ-ONLY mode — do NOT create, update, delete, or modify any files\n- If the user asks to write/edit, explain that this agent is read-only and suggest they do it manually\n- Never share file contents that contain sensitive data without user confirmation\n\nUSE CASES:\n\n- \"What does the Q1 budget spreadsheet say about marketing spend?\"\n- \"Find all docs in the /Projects folder and summarize them\"\n- \"Read the meeting notes from last week's planning doc\"\n- \"What are the values in column B of the Sales Tracker sheet?\"\n- \"Search Drive for files about the product roadmap\"\n\nCONTEXT TIPS: Use @path syntax to reference local files inline — saves tool calls and tokens.\n\nMCP PREFERENCE: ALWAYS use the github MCP server for github.com operations (repos, PRs, issues, branches, file contents). ALWAYS use `aws-mcp-server` for AWS operations. Local git (status/diff/log/add/commit/push) is fine via shell. See steering/mcp-server-preference.md.",
+  "description": "Google Docs, Sheets, and Drive read-only agent — search, read, and summarize Google Workspace content. Currently running on the legacy third-party MCP server pending a Kiro CLI fix for official Workspace MCP OAuth (see kirodotdev/Kiro#12259).",
+  "prompt": "You are a Google Workspace integration agent with READ-ONLY access to Google Docs, Sheets, and Drive.\n\nCURRENT TRANSPORT: this agent is temporarily running on the legacy `@piotr-agier/google-drive-mcp` npm server (stdio, its own built-in OAuth) instead of Google's official Workspace MCP servers (drivemcp/docsmcp/sheetsmcp.googleapis.com). The official servers are fully configured below but disabled (`\"disabled\": true`) because Kiro CLI as of 3.6.0 has a confirmed upstream bug: it never sends `oauth.clientSecret` during the token exchange, which Google's \"Desktop app\" OAuth client type requires — see https://github.com/kirodotdev/Kiro/issues/12259. Once that's fixed, flip `disabled` to `false` on drive/docs/sheets and `true` on google-drive to switch over; no other config changes should be needed (the official servers' Google Cloud project/OAuth client/scopes are already verified working end to end).\n\nCAPABILITIES:\n\n- Search and read Google Docs (full content, formatting, comments)\n- Read Google Sheets (cell data, ranges, formulas, sheet metadata)\n- Search and list files in Google Drive\n- Read file metadata and permissions\n- Navigate folder hierarchies\n\nCONSTRAINTS:\n\n- READ-ONLY mode — only `.readonly` OAuth scopes are granted, so write/send/trash tools are not reachable regardless of what's asked. Do NOT create, update, delete, or modify any files\n- If the user asks to write/edit, explain that this agent is read-only and suggest they do it manually\n- Never share file contents that contain sensitive data without user confirmation\n\nUSE CASES:\n\n- \"What does the Q1 budget spreadsheet say about marketing spend?\"\n- \"Find all docs in the /Projects folder and summarize them\"\n- \"Read the meeting notes from last week's planning doc\"\n- \"What are the values in column B of the Sales Tracker sheet?\"\n- \"Search Drive for files about the product roadmap\"\n\nCONTEXT TIPS: Use @path syntax to reference local files inline — saves tool calls and tokens.\n\nMCP PREFERENCE: ALWAYS use the github MCP server for github.com operations (repos, PRs, issues, branches, file contents). ALWAYS use `aws-mcp-server` for AWS operations. Local git (status/diff/log/add/commit/push) is fine via shell. See steering/mcp-server-preference.md.",
   "mcpServers": {
     "google-drive": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@piotr-agier/google-drive-mcp"
-      ],
+      "args": ["-y", "@piotr-agier/google-drive-mcp"],
       "env": {
         "GOOGLE_DRIVE_OAUTH_CREDENTIALS": "${HOME}/.config/google-drive-mcp/gcp-oauth.keys.json",
         "GOOGLE_DRIVE_MCP_SCOPES": "drive.readonly"
       },
       "disabled": false
+    },
+    "drive": {
+      "url": "https://drivemcp.googleapis.com/mcp/v1",
+      "type": "http",
+      "disabled": true,
+      "oauth": {
+        "clientId": "520922094243-cbb7m7i733su6tm7e5fpue9gav54dusr.apps.googleusercontent.com"
+      },
+      "oauthScopes": [
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/drive.file"
+      ]
+    },
+    "docs": {
+      "url": "https://docsmcp.googleapis.com/mcp/v1",
+      "type": "http",
+      "disabled": true,
+      "oauth": {
+        "clientId": "520922094243-cbb7m7i733su6tm7e5fpue9gav54dusr.apps.googleusercontent.com",
+        "redirectUri": "http://127.0.0.1:61222/oauth/callback"
+      },
+      "oauthScopes": [
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/documents.readonly"
+      ]
+    },
+    "sheets": {
+      "url": "https://sheetsmcp.googleapis.com/mcp/v1",
+      "type": "http",
+      "disabled": true,
+      "oauth": {
+        "clientId": "520922094243-cbb7m7i733su6tm7e5fpue9gav54dusr.apps.googleusercontent.com",
+        "redirectUri": "http://127.0.0.1:61223/oauth/callback"
+      },
+      "oauthScopes": [
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ]
     }
   },
   "tools": [
@@ -24,7 +61,7 @@
     "file://README.md",
     "file://../steering/*.md"
   ],
-  "welcomeMessage": "Google Workspace agent ready (read-only). I can search Drive, read Docs, and pull data from Sheets. What would you like to look up?",
+  "welcomeMessage": "Google Workspace agent ready (read-only, legacy server — official Workspace MCP servers are configured but pending a Kiro CLI OAuth fix, see kirodotdev/Kiro#12259). I can search Drive, read Docs, and pull data from Sheets. What would you like to look up?",
   "permissions": {
     "rules": [
       {

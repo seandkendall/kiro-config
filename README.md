@@ -190,7 +190,7 @@ npm install -g prettier
 | `email-research`   | IMAP/SMTP mailbox search, read, organize (optional, requires local credentials)                                                                                     |
 | `stocks`           | Stock trading research and analysis (Yahoo Finance MCP)                                                                                                             |
 | `shopify`          | Shopify + AWS serverless integration builder (Shopify dev MCP)                                                                                                      |
-| `reinvent`         | AWS Serverless builder — React/S3/CloudFront UI, API Gateway, Lambda Durable Functions, DynamoDB, SAM. No subagents. |
+| `reinvent`         | AWS Serverless builder — React/S3/CloudFront UI, API Gateway, Lambda, DynamoDB, SAM. No subagents. |
 | `promptgen`        | Generates agentic prompts for full-stack AWS application builds                                                                                                     |
 | `signals`          | Standalone AWS observability agent — CloudWatch Application Signals (service health, SLOs, distributed tracing, root cause analysis). No subagents; not callable as a subagent by other agents. |
 

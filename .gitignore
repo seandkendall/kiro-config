@@ -149,3 +149,25 @@ settings/cli.json.lock
 settings/amazon-internal.json
 settings/kiro_cli_theme.json
 settings/session-response-indexing.json
+
+# Newer Kiro CLI runtime-state directories/files (machine-local, per-session,
+# created automatically at the repo root whenever ~/.kiro is the workspace
+# root — same category as sessions/ and settings/*.lock above). None contain
+# shareable project config; several (enterprise-management/, identities/)
+# hold per-machine org/account state, and session-image-audit.csv logs local
+# file paths from past sessions. Never commit.
+cache/
+cloud-cache/
+enterprise-management/
+identities/
+session-backups/
+session-leases/
+session-relationships/
+session-image-audit.csv
+secrets.json.lock
+
+# Nested workspace-root artifact: Kiro CLI creates a workspace-scoped .kiro/
+# (hooks/, settings/) INSIDE this repo whenever ~/.kiro is opened as its own
+# workspace root, duplicating the global hooks/settings config. Harmless,
+# machine-local, never commit.
+.kiro/
