@@ -30,6 +30,7 @@ Most serverless models are automatically available without manual enablement. Us
 **What still requires action:**
 
 - **Anthropic models**: Enabled by default but require a one-time usage form submission before first use (via Bedrock console playground or `PutUseCaseForModelAccess` API). For AWS Organizations, submitting via API at the management account level extends approval to child accounts.
+- **Enterprise Frontier Safeguards (EFS)**: Covered Models (Claude Fable/Mythos, Opus 5.5, Sonnet 5.5 via the Cyber Verification Program) require data retention for AWS/Anthropic misuse monitoring, with data kept in a customer-controlled AWS environment. Public preview as of Nov 2026 — see [Anthropic Enterprise Data Controls](https://docs.aws.amazon.com/bedrock/latest/userguide/anthropic-efs-enterprise-data-controls.html).
 - **Third-party Marketplace models**: A subset of models require AWS Marketplace subscription, which is created automatically on first invocation if the caller has `aws-marketplace:Subscribe` permission.
 - **EULAs**: Some models still require EULA acceptance. Review EULAs at the [model card in Model Catalog](https://console.aws.amazon.com/bedrock/) or the [Bedrock third-party model terms](https://aws.amazon.com/legal/bedrock/third-party-models/).
 
@@ -58,6 +59,7 @@ Quick defaults (verify current availability — new models are added frequently,
 - **Open-source / fine-tuning**: Llama
 - **Multilingual**: Cohere Command or Claude
 - **Code generation**: Claude Sonnet or Llama
+- **Real-time voice / speech-to-speech**: Nova Sonic (currently Nova 2.5 Sonic)
 
 Decision framework — choose based on:
 
@@ -69,6 +71,7 @@ Decision framework — choose based on:
 | Open-source requirement | Llama (fine-tuning available)                                                       |
 | Latency sensitivity     | Haiku or Nova Micro for fastest inference                                           |
 | Context window          | Check: `aws bedrock get-foundation-model --model-identifier``<model-id>```          |
+| Dual-use domain access  | Claude Fable for default-safe access; Claude Mythos only if the account is enrolled in Anthropic's Cyber/Life Sciences Verification Program |
 
 ## Embedding Models for Knowledge Bases
 

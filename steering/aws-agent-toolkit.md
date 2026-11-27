@@ -59,7 +59,7 @@ This repo's `security.json` and `devops.json` deliberately keep these specialize
 
 - `iam-mcp-server` — task-oriented IAM operations (policy analysis, least-privilege checks) as single tool calls
 - `cloudtrail-mcp-server` — event lookup, user activity analysis, API call tracking, CloudTrail Lake analytics
-- `well-architected-security-mcp-server` — Security Pillar posture evaluation and compliance monitoring as a framework, not just raw API access
+- `well-architected-security-mcp-server` — Security Pillar posture evaluation and compliance monitoring as a framework, not just raw API access. Tools: `CheckSecurityServices`, `GetSecurityFindings`, `GetResourceComplianceStatus`, `GetStoredSecurityContext`, `ExploreAwsResources`, `AnalyzeSecurityPosture`
 - `cloudwatch-mcp-server` — alarm-based incident response, metric analysis, log pattern detection as curated tools
 
 Before adding a new per-service AWS Labs MCP server to any agent, confirm the general AWS MCP Server's tool set genuinely can't cover the need (check the current tool list above, since it evolves) — don't add one speculatively "to be thorough."

@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.35.6] - Doc consistency fixes, Bedrock model-selection additions, Kiro CLI feature log catch-up
+
+### Fixed
+
+- `README.md`: corrected the skill count (17, was inconsistently 18/20), the AWS MCP Server/Context7/Bedrock
+  Image MCP server table rows (several agents were missing), and the `npx` tooling requirement row (missing
+  Google Drive and Shopify Dev MCP)
+
+### Added
+
+- `README.md`: Troubleshooting row for GitHub MCP 401/403 failures (HTTP/bearer-token transport, not a
+  local stdio startup failure)
+- `steering/aws-agent-toolkit.md`: explicit tool names for `well-architected-security-mcp-server`
+- `skills/amazon-bedrock/references/model-selection-guide.md`: Claude Fable/Mythos 5.2 (dual-use safety
+  tier), Nova 2.5 Sonic (speech-to-speech), Enterprise Frontier Safeguards (public preview)
+- `steering/kiro-cli-features-log.md`: Kiro CLI 3.0.0 (V3 GA) and 3.6.0 (SubagentStop hooks, saved hook
+  output, scoped `/compact`, conversation recaps) entries
+
 ## [0.35.5] - Dependency audit: replaced archived GitHub MCP server, AWS proxy package, stale tool/model references
 
 ### Changed

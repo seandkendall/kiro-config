@@ -6,7 +6,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/seandkendall/kiro-config)](https://github.com/seandkendall/kiro-config/commits/main)
 [![License](https://img.shields.io/github/license/seandkendall/kiro-config)](LICENSE)
 
-Multi-agent AWS development environment for the Kiro CLI — master orchestrator, 21 specialist subagents (incl. native iOS + iOS-testing), 1 standalone observability agent (`signals`), 33 steering docs, 18 skills, and a curated MCP server stack centered on the AWS Agent Toolkit.
+Multi-agent AWS development environment for the Kiro CLI — master orchestrator, 21 specialist subagents (incl. native iOS + iOS-testing), 1 standalone observability agent (`signals`), 33 steering docs, 17 skills, and a curated MCP server stack centered on the AWS Agent Toolkit.
 
 > **💡 Tips for AI Agents working on this repo**
 >
@@ -137,7 +137,7 @@ Several MCP servers shell out to local tools. **If you're using an AI coding age
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | **Homebrew**                                 | `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"` | n/a — use distro package manager                                                          | Mac base                                                                                                                       |
 | **`uv` / `uvx`**                             | `curl -LsSf https://astral.sh/uv/install.sh \| sh`                                                | same                                                                                      | All `uvx` MCP servers (AWS toolkit, image gen, etc.)                                                                          |
-| **`node` / `npx`**                           | `brew install node`                                                                               | `apt install nodejs npm` (or nvm)                                                         | Context7, Playwright, shadcn, 21st.dev, Figma, Browser Lens                                                                   |
+| **`node` / `npx`**                           | `brew install node`                                                                               | `apt install nodejs npm` (or nvm)                                                         | Context7, Playwright, shadcn, 21st.dev, Figma, Browser Lens, Google Drive, Shopify Dev MCP                                                                   |
 | **AWS CLI v2**                               | `brew install awscli`                                                                             | [AWS docs](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) | All AWS-flavored agents (configured profiles required)                                                                         |
 | **`awsdac`**                                 | `brew install awsdac`                                                                             | `go install github.com/awslabs/diagram-as-code/cmd/awsdac@latest`                         | `aws-diagram-png` skill (PNG architecture diagrams with real AWS icons); its icon cache also feeds `aws-diagram-html`                                                        |
 | **Pillow**                                   | `pip3 install Pillow`                                                                              | `pip3 install Pillow`                                                                     | `aws-diagram-html` skill's example generator (decodes and recolors cached AWS icon PNGs)                                                                                      |
@@ -200,11 +200,11 @@ Rules and standards automatically loaded into every session: accessibility, API 
 
 > **Personal steering** — say "always …" / "from now on …" / "I prefer …" or repeat a preference 2+ times in a session, and the agent will offer to save it as a `personal-<topic>.md` steering doc on your machine. These files are gitignored and ALWAYS win over base rules. No extra tooling required — they just work via Kiro's existing steering loader. See `steering/personal-rules-protocol.md` and `skills/personal-rules-management/SKILL.md`.
 
-### Skills (20)
+### Skills (17)
 
 | Source                | Skills                                                                                                                                                                                                                                                                                                                                                      |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Custom (16)           | AWS serverless patterns, CDK infrastructure, React frontend, testing patterns, deploy-on-aws (+ `deploy.sh.template`, `package.json.template`, `gitignore.template`), AWS architecture diagrams (draw.io XML), AWS diagram PNG (awsdac), AWS diagram HTML (self-contained SVG with official icons and a no-overlap layout checker), MCP tool discovery, personal rules management, email template rendering (+ templates), Cognito email migration, `reinvent-stack-toolkit` (for the `reinvent` agent) |
+| Custom (13)           | AWS serverless patterns, CDK infrastructure, React frontend, testing patterns, deploy-on-aws (+ `deploy.sh.template`, `package.json.template`, `gitignore.template`), AWS architecture diagrams (draw.io XML), AWS diagram PNG (awsdac), AWS diagram HTML (self-contained SVG with official icons and a no-overlap layout checker), MCP tool discovery, personal rules management, email template rendering (+ templates), Cognito email migration, `reinvent-stack-toolkit` (for the `reinvent` agent) |
 | AWS Agent Toolkit (1) | Amazon Bedrock (incl. AgentCore) — the other 14 vendored toolkit skills were retired 2026-07-21; the managed AWS MCP Server now serves them on demand via `aws___retrieve_skill` / Agent SOPs (see `skills/AWS-TOOLKIT-SKILLS-AUDIT.md`)                                                                                                |
 | iOS reference (3)     | Amazon Location Service, Amazon Polly generative voices, Cognito passkey auth (loaded by the `ios` agent)                                                                                                                                                                                                                                                   |
 
@@ -214,15 +214,15 @@ Agents configure their own MCP servers. Key servers used across agents:
 
 | Server              | Agents                                                     | Purpose                              |
 | ------------------- | ---------------------------------------------------------- | ------------------------------------ |
-| AWS MCP Server      | All 15 agents                                              | Full AWS API, docs, skills, scripts  |
-| Context7            | frontend, serverless, architect, data, web-builder, master | Live library docs (React, AWS, etc.) |
+| AWS MCP Server      | 17 of 22 agents                                             | Full AWS API, docs, skills, scripts  |
+| Context7            | ai-builder, architect, data, docs, frontend, ios, ios-testing, master, research, serverless, testing, web-builder | Live library docs (React, AWS, etc.) |
 | Playwright          | frontend, testing, web-builder                             | Browser automation and E2E testing   |
 | shadcn              | frontend, web-builder                                      | Component registry browsing/install  |
 | 21st.dev Magic      | frontend, web-builder                                      | AI UI generation from descriptions   |
 | Figma Framelink     | frontend                                                   | Design-to-code from Figma URLs       |
 | Browser Lens        | frontend, web-builder                                      | Live CSS/layout debugging            |
 | GitHub              | master, research, devops, accounting, ios | GitHub API (repos, PRs, issues) — official remote server (`https://api.githubcopilot.com/mcp/`), not the archived `@modelcontextprotocol/server-github` npm package |
-| Bedrock Image       | master, image-gen, ai-builder                              | Image generation                     |
+| Bedrock Image       | master, image-gen, ai-builder, frontend                     | Image generation                     |
 | Google Drive        | google-workspace                                           | Google Docs/Sheets/Drive (read-only) |
 | mcp-email-server    | email-research                                             | IMAP/SMTP mailbox access (optional, local credentials only) |
 
@@ -321,6 +321,7 @@ Common install issues:
 | ----------------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Agent fails to call AWS APIs ("could not load credentials") | No AWS profile configured                                              | Run `aws configure --profile <name>`. Most AWS-flavored agents look up credentials from a named profile, not env vars.       |
 | MCP server fails at startup with "API key not set"          | Missing env var in `~/.zshrc`                                          | Re-run `./import.sh` — it prompts for each missing key. Or set the variable manually and `source ~/.zshrc`.                  |
+| GitHub MCP calls fail with 401/403                           | `GITHUB_PERSONAL_ACCESS_TOKEN` unset, expired, or lacking `repo`/`read:org` scope | Set/refresh the token in `~/.zshrc` and `source` it — it's sent as an `Authorization: Bearer` header on every request to `https://api.githubcopilot.com/mcp/`, so there's no local process to restart; just reconnect the MCP server. |
 | First run of a `uvx`/`npx` MCP server times out             | Package is downloading on first invocation                             | The config sets `mcp.noInteractiveTimeout` to 180s. If it still times out, run `uvx <pkg>` once manually to warm the cache.  |
 | `import.sh` fails on Linux                                  | Some install lines use `brew` (macOS-specific)                         | Adapt the Linux equivalents from the Local Tooling table above (`apt install ...` instead of `brew install ...`).            |
 | Agent silently fails to delegate                            | Custom orchestrator agent doesn't have `subagent` in its `tools` array | Add `"subagent"` to the agent's `tools` array, or use `"tools": ["*"]` / `"@builtin"`. See `steering/AGENTS.md`.             |
