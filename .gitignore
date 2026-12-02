@@ -35,6 +35,11 @@ steering-backup-*/
 argv.json
 agents/agent_config.json.example
 
+# Kiro CLI one-time migration marker files (machine-local; content is an
+# absolute path to a separate, machine-specific config directory). Never commit.
+.powers-migrated
+.secrets-migrated
+
 # Kiro Crew (kirodotdev/KiroCrew) — separate first-party product, manages its own
 # agents/config in this shared ~/.kiro directory. Not part of this repo.
 agents/kirocrew*.json
@@ -45,6 +50,7 @@ prompts/kirocrew*.md
 crew/
 settings/survey_state.json
 settings/feed_state.json
+settings/workflow_survey_state.json
 
 # Amazon Builder internal tooling — writes its own agents into this shared
 # ~/.kiro directory and its own internal-only steering docs. Not part of this
