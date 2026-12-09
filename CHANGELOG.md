@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.35.8] - Installed the `aws-agentcore` Kiro Power and referenced it from the `greenlight` agent
+
+### Added
+
+- Installed the `aws-agentcore` Kiro Power (`kiro-cli powers install aws-agentcore`), per the user's choice
+  (declined `strands-box`). Provides `agentcore-mcp-server` (docs search plus `manage_agentcore_runtime`/
+  `manage_agentcore_memory`/`manage_agentcore_gateway`) and steering (`getting-started.md`,
+  `agentcore-gateway-integration.md`, `agentcore-memory-integration.md`) for the local
+  `agentcore create`/`dev`/deploy workflow
+
+### Changed
+
+- `agents/greenlight.json`: "OUT OF SCOPE — HAND OFF" section now references `power::aws-agentcore::steering::*`
+  for optional ad hoc guidance on building a brand-new custom AgentCore agent, worded conditionally so the
+  prompt stays correct on machines without the power installed; the actual build still hands off to
+  `ai-builder`
+
 ## [0.35.7] - Added the `greenlight` agent for AWS Greenlight for Agents (Dogwood policy authoring and verification)
 
 ### Added
