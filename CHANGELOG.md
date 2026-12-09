@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.35.7] - Added the `greenlight` agent for AWS Greenlight for Agents (Dogwood policy authoring and verification)
+
+### Added
+
+- `agents/greenlight.json`: new agent for AWS Greenlight for Agents, usable standalone (`shift+g`) and as a
+  subagent from `master`. Drives the installed `greenlight-for-agents` Kiro Power's `agent-policies` skill
+  for every matching request, with MCP servers (`aws-mcp-server`, `bedrock-agentcore-mcp-server`,
+  `strands-agents`) scoped to general questions outside an active policy workflow. Permissions deny its own
+  outbound subagent capability and require `ask` confirmation before any policy approval, deploy, or
+  enforcement-apply command, matching AWS's own published guidance against running this workflow under
+  `--trust-all-tools`
+- `agents/master.json`: added `greenlight` to `toolsSettings.subagent.availableAgents`/`trustedAgents` and
+  the subagent `permissions.rules` allow list; added routing guidance to the prompt's subagent list and
+  common-workflows section
+- `README.md`: added `greenlight` to the agent table (22 → 23), a new "Greenlight agent (optional,
+  local-only setup)" section documenting the Kiro Power dependency, prerequisites, and preview/region/
+  `--trust-all-tools` caveats, and updated the AWS MCP Server agent count (17 of 22 → 18 of 23)
+
 ## [0.35.6] - Doc consistency fixes, Bedrock model-selection additions, Kiro CLI feature log catch-up
 
 ### Fixed

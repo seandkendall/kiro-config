@@ -6,7 +6,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/seandkendall/kiro-config)](https://github.com/seandkendall/kiro-config/commits/main)
 [![License](https://img.shields.io/github/license/seandkendall/kiro-config)](LICENSE)
 
-Multi-agent AWS development environment for the Kiro CLI — master orchestrator, 21 specialist subagents (incl. native iOS + iOS-testing), 1 standalone observability agent (`signals`), 33 steering docs, 17 skills, and a curated MCP server stack centered on the AWS Agent Toolkit.
+Multi-agent AWS development environment for the Kiro CLI — master orchestrator, 22 specialist subagents (incl. native iOS + iOS-testing), 1 standalone observability agent (`signals`), 33 steering docs, 17 skills, and a curated MCP server stack centered on the AWS Agent Toolkit.
 
 > **💡 Tips for AI Agents working on this repo**
 >
@@ -167,7 +167,7 @@ npm install -g prettier
 
 ## What's Included
 
-### Agents (22)
+### Agents (23)
 
 | Agent              | Description                                                                                                                                                         |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -192,6 +192,7 @@ npm install -g prettier
 | `shopify`          | Shopify + AWS serverless integration builder (Shopify dev MCP)                                                                                                      |
 | `reinvent`         | AWS Serverless builder — React/S3/CloudFront UI, API Gateway, Lambda, DynamoDB, SAM. No subagents. |
 | `promptgen`        | Generates agentic prompts for full-stack AWS application builds                                                                                                     |
+| `greenlight`       | AWS Greenlight for Agents — Dogwood policy authoring and verification for AgentCore Gateway / Strands Box tool-call governance (optional, requires local Kiro Power install — see below) |
 | `signals`          | Standalone AWS observability agent — CloudWatch Application Signals (service health, SLOs, distributed tracing, root cause analysis). No subagents; not callable as a subagent by other agents. |
 
 ### Steering Docs (33)
@@ -214,7 +215,7 @@ Agents configure their own MCP servers. Key servers used across agents:
 
 | Server              | Agents                                                     | Purpose                              |
 | ------------------- | ---------------------------------------------------------- | ------------------------------------ |
-| AWS MCP Server      | 17 of 22 agents                                             | Full AWS API, docs, skills, scripts  |
+| AWS MCP Server      | 18 of 23 agents                                             | Full AWS API, docs, skills, scripts  |
 | Context7            | ai-builder, architect, data, docs, frontend, ios, ios-testing, master, research, serverless, testing, web-builder | Live library docs (React, AWS, etc.) |
 | Playwright          | frontend, testing, web-builder                             | Browser automation and E2E testing   |
 | shadcn              | frontend, web-builder                                      | Component registry browsing/install  |
@@ -287,6 +288,20 @@ For Amazon WorkMail (same account/region as this repo's other AWS services), the
 IMAP port is 993 (implicit TLS). The IMAP/SMTP username is the **full email address**, not the short WorkMail web-client username.
 
 By default this agent's `email` MCP server is restricted to `draft,organize` mutations — reading, searching, and organizing are allowed; **deleting and sending are disabled** unless you widen `MCP_EMAIL_SERVER_ALLOWED_MUTATIONS` (and, for sending, set a non-empty `MCP_EMAIL_SERVER_ALLOWED_RECIPIENTS` allowlist) yourself in the agent's `mcpServers.email.env` block.
+
+### Greenlight agent (optional, local-only setup)
+
+The `greenlight` agent (standalone via `shift+g`, and reachable as a subagent from `master`) wraps AWS Greenlight for Agents — a preview AWS service, launched December 2026, that turns business rules into verified [Dogwood](https://aws.amazon.com/blogs/opensource/introducing-dogwood-runtime-verification-for-ai-agents/) policies and deploys them to an Amazon Bedrock AgentCore Gateway or a Strands Box. It works by driving the installed **Kiro Power** for this product, which is **not part of this repo** (`powers/` is gitignored) and most users will not have installed — the agent won't have its core workflow available until you install it.
+
+To enable it:
+
+1. Install the Kiro Power: `kiro-cli powers install <toolkit>/plugins/greenlight-for-agents` (see AWS Greenlight's own setup docs for the current toolkit source and the one-time `curl | bash` installer it may also require for the `dogwood` CLI).
+2. The power's prerequisites are macOS or Linux only (no Windows), `uv`, AWS CLI 2.32+, and a locally built `dogwood` CLI 1.1+ (via `cargo`/rustup — the installer does not build this for you). A Strands Box target additionally needs the `strands-box` CLI.
+3. Restart Kiro CLI with `kiro-cli chat --v3` (the power-aware engine) so the agent can load the skill.
+
+Without the power installed, the `aws-mcp-server`, `bedrock-agentcore-mcp-server`, and `strands-agents` MCP servers this agent also carries still work for general AWS/AgentCore/Strands questions — only the Greenlight-specific policy-authoring workflow is unavailable.
+
+**Service notes:** preview only (not GA), available in 7 regions (`us-east-1`, `us-east-2`, `us-west-2`, `eu-central-1`, `eu-west-1`, `eu-north-1`, `ap-southeast-2`), and AWS explicitly recommends against running this workflow under Kiro's `--trust-all-tools` mode or `/tools trust-all` — this agent's own `permissions.rules` deny its outbound subagent capability and require an `ask` confirmation before any policy approval, deploy, or enforcement-apply command for the same reason.
 
 ## Configuration
 
