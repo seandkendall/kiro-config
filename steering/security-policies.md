@@ -66,6 +66,7 @@ When this applies:
 ## Logging & Audit
 
 - **NEVER create a new AWS CloudTrail trail in any project.** The organization already provisions an org-wide CloudTrail by default (org-level trail applied via AWS Organizations) — every account, including this one, is already covered. Do NOT add `aws_cloudtrail.Trail` (CDK), `AWS::CloudTrail::Trail` (CloudFormation), or any `aws cloudtrail create-trail` call to a project's infrastructure code. If a project appears to need trail-level configuration (e.g., a specific S3 bucket for logs, event selectors, CloudWatch Logs integration), treat that as a signal to check with the user/org security team rather than provisioning a new trail — assume API activity is already logged org-wide.
+- **CloudTrail coverage for Bedrock/AgentCore/Bedrock Mantle activity requires explicit data-event selectors — management-event logging alone does NOT capture these.** Many AgentCore operations and all Bedrock Mantle inference calls only appear in CloudTrail if a data-event selector is configured for them; this is a genuine, persistent gap, not a one-time setup step to forget. When reviewing or designing an AgentCore/Bedrock-based architecture, confirm data-event selectors are in place before treating CloudTrail as proof that agent tool calls are audited.
 - **VPC Flow Logs are OFF by default — never enable them unless the user explicitly asks.** They add cost (data ingestion + storage) and noise; don't provision them speculatively "for visibility."
 - **S3 access logging is OFF by default — never enable it unless the user explicitly asks.** Same reasoning: real cost and storage overhead for logs most demo/prototype projects never look at. Enable it per-bucket only when requested, not as a blanket default for "sensitive buckets."
 - Lambda Powertools structured JSON logging with correlation IDs
@@ -78,6 +79,7 @@ When this applies:
 - CSRF: Use SameSite cookies, anti-CSRF tokens
 - Injection: Parameterized queries, never string concatenation for SQL/DynamoDB
 - Broken auth: Rate limit login attempts, account lockout after failures
+- **MCP/A2A/LLM endpoint protection**: when an architecture exposes an MCP, A2A, or LLM endpoint through API Gateway, ALB, or CloudFront, add the **AWS WAF AI Security managed rule group** (GA) — it recognizes LLM/MCP/A2A protocol traffic and blocks malformed protocol messages, with an optional Bedrock Guardrails call for prompt-injection/jailbreak/PII content. Roll out new blocking rules in Count mode before switching to Block.
 
 ## Dependency Security
 

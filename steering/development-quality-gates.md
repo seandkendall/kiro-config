@@ -208,3 +208,5 @@ Before considering any feature complete, verify:
 - [ ] No `console.log` in production code — use structured logging
 - [ ] Accessibility: keyboard navigable, proper ARIA, color contrast passes
 - [ ] Pure functions with round-trip/idempotence/contract invariants have a property test (`fast-check`/`hypothesis`), not just example cases
+
+**Kiro reviewer** (`/review`, CLI 3.8.0+, public preview) is a built-in, narrower-scope complement to this checklist and to the `semantic_reviewer` subagent — it diffs the current branch against its base and flags findings by severity, honoring a repo-root `REVIEW.md`/`REVIEW_RULES.yaml`. It only runs in local default-agent sessions (not cloud sessions, plan mode, or custom agents), is capped at 50 files/8,000 lines/200KB diff and 10 reviews/day/user, and is Claude Sonnet 5.5-only during preview. Use it for a quick, built-in pass; still use `semantic_reviewer` as the subagent review step for anything those caps don't cover or that needs a fresh, unanchored context.

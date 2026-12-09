@@ -7,6 +7,18 @@ description: AWS Lambda, API Gateway, DynamoDB, Step Functions, EventBridge patt
 
 > When uncertain about an AWS API parameter, IAM action, or service quota, resolve and call the AWS docs-search tool (`search_documentation`) from the `aws-mcp-server` MCP server — see `steering/aws-agent-toolkit.md` → "Resolving the correct tool name" if the literal tool name doesn't resolve on first try. If unsure which MCP tool covers your task, see `skills/mcp-tool-discovery/SKILL.md` for the discovery flow.
 
+## Lambda Execution Model Selection (2026)
+
+Lambda now ships four execution models — "use Lambda" is no longer a single architectural decision. Pick deliberately:
+
+- **On-Demand Functions** (the classic model, request+GB-second billing) — default for everything else below doesn't specifically apply. Most API/event-handler Lambdas stay here.
+- **Durable Functions** (GA) — regular functions with checkpointing and replay-based recovery, can suspend for up to one year; use for sagas, fan-out/fan-in, human-in-the-loop waits. See the "Lambda Durable Functions Pattern" below. Consider Step Functions instead when the workflow needs a visual/auditable state machine rather than code-level checkpoints — AWS frames this explicitly as a deliberate trade-off, not "durable functions replace Step Functions."
+- **Lambda Managed Instances** (GA) — EC2-like, always-on economics with multi-concurrency for steady-state, latency-sensitive traffic; async/event-source-mapping invocations get up to 90-minute timeouts (vs. 15 min default). Consider this instead of chasing cold-start mitigations on a function that's actually running continuously. **Do not use provisioned concurrency as an alternative here or anywhere else** — this repo's standing rule.
+- **Lambda MicroVMs** (GA) — Firecracker-based, VM-level isolation per agent/tenant/task, billed per instance-second; the right choice for untrusted/AI-generated code sandboxes (e.g., a code-interpreter tool an agent calls).
+- **Lambda Web Functions** (GA) — your code listens on a port like a normal HTTP server (Express, Hono, Next.js) with no adapter; billed by active CPU time, not wall-clock wait. Consider for a Lambda-hosted web app/API that's awkward to fit into the classic handler shape.
+
+**SnapStart** now covers container-image-packaged functions too (GA), not just zip-packaged — use it for either packaging type to cut cold starts to sub-second.
+
 ## Lambda Function Template
 
 ```python
@@ -49,6 +61,9 @@ PythonFunction(self, 'MyFunction',
 - GSI1PK/GSI1SK for secondary access patterns
 - Always use on-demand billing for variable workloads
 - Enable point-in-time recovery
+- **Native vector search (GA)** — DynamoDB now supports single-digit-millisecond vector search at scale directly on a table, no separate provisioning. For RAG/agent-memory use cases where the rest of the data already lives in DynamoDB, this is worth considering before reaching for OpenSearch or a dedicated vector DB — evaluate it alongside Amazon Bedrock Managed Knowledge Bases rather than assuming a separate vector store is required.
+- **Bulk put items (GA)** — load data from S3 directly into an existing table in bulk, a new option alongside full import/export for seeding or migrating large datasets.
+- **Multi-account global tables (GA)** — Global Tables can now replicate across AWS accounts, not just regions, for account-level isolation (e.g., per-tenant or per-environment accounts).
 
 ## API Gateway Pattern
 
@@ -58,6 +73,7 @@ PythonFunction(self, 'MyFunction',
 - CORS: explicit origins, never `*` in production
 - **Set CORS headers on every Lambda response, not just the OPTIONS preflight** — if the frontend calls the API cross-origin (no CloudFront routing to API Gateway), a real 4xx/5xx from application code still needs `Access-Control-Allow-Origin` etc. on it or the browser reports it as a CORS failure regardless of the actual status code.
 - **A Lambda that throws during cold start (missing import, bad env var, etc.) returns a headerless 502 with no CORS headers at all — this looks exactly like a CORS error in the browser console but isn't one.** If a request that used to work suddenly "fails with CORS" after a deploy, check CloudWatch logs for the function first (`Runtime.ImportModuleError`, unhandled exception in module-scope code) before touching CORS configuration — CORS headers can't be attached to a response the runtime never got a chance to send.
+- **To expose an existing REST API to an AI agent, use API Gateway's MCP proxy support (GA) or register it as an AgentCore Gateway REST API target** rather than hand-writing a separate MCP server — either converts the existing REST API into MCP-compatible `tools/list`/`tools/call` endpoints automatically. Prefer this over a bespoke MCP wrapper when the API already exists.
 
 ## Step Functions Pattern
 
@@ -65,6 +81,7 @@ PythonFunction(self, 'MyFunction',
 - Standard workflows for long-running, auditable processes
 - Always enable X-Ray tracing
 - Use DLQ for failed executions
+- **A Step Functions workflow can be registered as a single callable tool behind an AgentCore Gateway (GA)** — an agent invokes the whole orchestrated workflow as one tool call rather than calling its steps individually. Use this when an agent needs to trigger a multi-step process you already model as a state machine, instead of re-implementing that orchestration as agent-side tool-calling logic.
 
 ## EventBridge Pattern
 

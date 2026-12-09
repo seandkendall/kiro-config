@@ -25,6 +25,10 @@ Take any application and deploy it to AWS with minimal user decisions.
 
 Default to **dev-sized** (cost-conscious: small instance sizes, minimal redundancy, single-AZ) unless user says "production-ready".
 
+## Known Alternative: AWS Amplify Gen 3
+
+AWS Amplify relaunched (GA, re:Invent 2026) on PostgreSQL + Better Auth + PostgREST instead of AppSync+DynamoDB, with one-command (`aws amplifygen3 deploy`) deploys, SSR framework detection, and direct `psql`/Drizzle/Prisma access. This is a genuinely different, managed-platform path than this skill's CDK+`deploy.sh` pattern. **Don't switch the default** — this repo's CDK-defined CloudFront+S3+Cognito(+DynamoDB) pattern stays the default deployment target. If a user explicitly asks for Amplify or a managed Postgres+Auth path, it's a legitimate option to point them to, with two caveats: it uses a new tiered pricing model (Basic free / Pro $20/mo / Pro Plus $45/mo, usage allowances with capped overage, S3/Bedrock billed separately) rather than Amplify's historical pure usage-based billing, and there is no documented migration path from Amplify Gen 1/2 to Gen 3.
+
 ## MCP Server Usage (AWS Agent Toolkit)
 
 Use the unified **AWS MCP Server** (`aws-mcp-server`, via `mcp-proxy-for-aws`) for all AWS interactions. Resolve the actual callable tool name via `tool_search` before invoking any of these — see `steering/aws-agent-toolkit.md` → "Resolving the correct tool name" if a call fails with "Tool is not available":

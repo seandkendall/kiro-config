@@ -5,6 +5,53 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.35.9] - AWS re:Invent 2026 guidance sweep across serverless, security, observability, architecture, and AI-builder agents
+
+### Added
+
+- `skills/aws-serverless-patterns/SKILL.md`: Lambda execution-model selection framework (On-Demand, Durable
+  Functions, Managed Instances, MicroVMs, Web Functions, all GA), SnapStart-for-containers note, API Gateway
+  MCP proxy / AgentCore Gateway REST target pattern, Step Functions-as-agent-tool pattern, DynamoDB native
+  vector search / bulk put items / multi-account global tables (all GA)
+- `agents/data.json`: DynamoDB vector search, Aurora DSQL confirmation, Aurora PostgreSQL branching/data
+  groups/S3 Tables integration (preview), Athena-on-DuckDB (preview), Redshift Serverless Express (GA)
+- `agents/security.json`, `steering/security-policies.md`: AWS WAF AI Security managed rule group (GA, for
+  MCP/A2A/LLM endpoints), AWS Assurance (GA, continuous compliance), the CloudTrail AgentCore/Bedrock Mantle
+  data-event-selector gap, Cognito GA session management, the Agentic AI Lens (custom-lens caveat), cdk-nag's
+  still-unshipped AI rule pack, and preview-flagged IAM Agent/Workload Identity, IAM Credential Broker, and
+  AWS Credential Daemon
+- `agents/devops.json`: CloudWatch Omni (GA), CloudWatch Observations (preview), log-query-based alarms (GA),
+  AI cost governance dashboard (GA account-level), CloudWatch Coding Agent Insights (GA), AWS Ops Agent
+- `agents/signals.json`: CloudWatch Omni as a complementary surface, CloudWatch Observations, Service Events
+  and SLO capability updates, X-Ray's OpenTelemetry/ADOT migration (classic SDK is maintenance-mode only)
+- `agents/architect.json`: "Well-Architected optimization" (preview, formerly AWS Well-Architected Agent),
+  the Agentic AI Lens (custom-lens caveat), CUR 2.0 standardized `cost_analytics_` columns (GA)
+- `agents/ai-builder.json`: explicit "Bedrock Gateway" (cost/budget proxy, gated preview) vs. "AgentCore
+  Gateway" (tool-calling, existing) disambiguation to prevent naming confusion, the AWS Marketplace connector
+  (x402 agent payments, GA), AWS Context (GA) as a grounding option alongside Managed Knowledge Bases
+- `agents/greenlight.json`: named the five third-party guardrail providers now GA in AgentCore Policy
+  (Lakera Guard, Netskope, Rubrik, SentinelOne, Zscaler) as context, without changing Greenlight's own scope
+- `steering/kiro-cli-features-log.md`: CLI 3.7.0 (blocking `UserPromptSubmit` hook, MCP-served Skills,
+  `/sandbox` file modes) and 3.8.0/3.8.1 (memory sync, Kiro reviewer preview) entries; bumped the doc's
+  "through" version marker from 2.34.0 (stale) to 3.8.1
+- `steering/development-quality-gates.md`: cross-referenced Kiro reviewer (`/review`, preview, capped, local
+  default-agent sessions only) as a narrower-scope complement to the Code Review Checklist and
+  `semantic_reviewer`
+- `skills/deploy-on-aws/SKILL.md`: AWS Amplify Gen 3 (GA relaunch on Postgres+Better Auth+PostgREST) noted as
+  a known alternative to this skill's CDK+`deploy.sh` default, with its new tiered pricing and lack of a
+  Gen 1/2 migration path flagged
+- `README.md`: GitHub MCP troubleshooting row for classic-PAT scope-based tool auto-hiding (a missing scope
+  makes a tool silently disappear rather than error)
+
+### Verified, no change needed
+
+- AWS App Runner's new-customer sunset (April 2026): confirmed no steering/skill/agent in this repo
+  recommends it, so there was nothing to correct
+- React Router v8, Playwright 1.65.x, `awsdac` v0.24, aws-cdk-lib 2.278.0, cdk-nag 3.1.0: all confirmed
+  current against this repo's existing guidance, no edits required
+- Nova Canvas retirement and the Stability AI default in `image-gen.json`/`ai-builder.json`: reconfirmed
+  accurate
+
 ## [0.35.8] - Installed the `aws-agentcore` Kiro Power and referenced it from the `greenlight` agent
 
 ### Added
