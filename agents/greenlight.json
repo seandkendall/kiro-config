@@ -11,6 +11,7 @@
         "--metadata",
         "AWS_REGION=us-east-1"
       ],
+      "timeout": 120000,
       "disabled": false
     },
     "bedrock-agentcore-mcp-server": {
@@ -21,6 +22,7 @@
       "env": {
         "FASTMCP_LOG_LEVEL": "ERROR"
       },
+      "timeout": 120000,
       "disabled": false
     },
     "strands-agents": {
@@ -31,6 +33,7 @@
       "env": {
         "FASTMCP_LOG_LEVEL": "INFO"
       },
+      "timeout": 120000,
       "disabled": false
     }
   },

@@ -23,6 +23,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   local-only setup)" section documenting the Kiro Power dependency, prerequisites, and preview/region/
   `--trust-all-tools` caveats, and updated the AWS MCP Server agent count (17 of 22 → 18 of 23)
 
+### Fixed
+
+- `agents/greenlight.json`: added `"timeout": 120000` to all three MCP server entries after live testing
+  reproduced the same connection-contention timeout already fixed once in `agents/devops.json` — each of
+  the three `uvx`-based servers hit the default 60000ms limit in at least one clean run when starting
+  together under load
+
 ## [0.35.6] - Doc consistency fixes, Bedrock model-selection additions, Kiro CLI feature log catch-up
 
 ### Fixed
