@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.36.0] - New `amazon-bedrock-gateway` skill for the preview Amazon Bedrock Gateway service
+
+### Added
+
+- `skills/amazon-bedrock-gateway/` (SKILL.md + 8 reference files, ~13,700 words): governs Amazon Bedrock
+  model inference centrally — spend/rate limits, model access control (aliases, target filtering),
+  routing/failover/circuit breakers across Bedrock and third-party endpoints, and audit logging — for the
+  new, preview-only Amazon Bedrock Gateway. Opens with an explicit disambiguation table against Amazon
+  Bedrock AgentCore Gateway (tool-calling for agents), since the two products share the word "Gateway" and
+  are otherwise unrelated. Covers the full policy-authoring lifecycle (write → dry-run validate → simulate →
+  create version → activate → roll back), authentication (`AWS_IAM` and `CUSTOM_JWT` authorizers), routing
+  and third-party endpoint setup, spend/rate limit mechanics, reliability features (retries, failover,
+  circuit breakers), monitoring/IAM, a full refusal-code and quota reference, and client integration (curl,
+  Python, OpenAI/Anthropic SDKs, Claude Code, Codex). Sourced from an advance copy of AWS's own documentation
+  ahead of its public release — the skill flags itself as preview and tells agents to re-verify against live
+  AWS docs once published, rather than treating itself as a permanently authoritative source
+- `agents/ai-builder.json`: loads the new skill and gets a one-line pointer in its existing Bedrock-Gateway-
+  vs-AgentCore-Gateway disambiguation note, directing real Bedrock Gateway work to the skill instead of
+  training data or `search_documentation` (since the service isn't in public AWS docs yet)
+- `README.md`: added the skill to the skills table (17 → 18) and bumped the top-line skill count
+
 ## [0.35.9] - AWS re:Invent 2026 guidance sweep across serverless, security, observability, architecture, and AI-builder agents
 
 ### Added

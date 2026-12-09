@@ -6,7 +6,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/seandkendall/kiro-config)](https://github.com/seandkendall/kiro-config/commits/main)
 [![License](https://img.shields.io/github/license/seandkendall/kiro-config)](LICENSE)
 
-Multi-agent AWS development environment for the Kiro CLI — master orchestrator, 22 specialist subagents (incl. native iOS + iOS-testing), 1 standalone observability agent (`signals`), 33 steering docs, 17 skills, and a curated MCP server stack centered on the AWS Agent Toolkit.
+Multi-agent AWS development environment for the Kiro CLI — master orchestrator, 22 specialist subagents (incl. native iOS + iOS-testing), 1 standalone observability agent (`signals`), 33 steering docs, 18 skills, and a curated MCP server stack centered on the AWS Agent Toolkit.
 
 > **💡 Tips for AI Agents working on this repo**
 >
@@ -201,11 +201,11 @@ Rules and standards automatically loaded into every session: accessibility, API 
 
 > **Personal steering** — say "always …" / "from now on …" / "I prefer …" or repeat a preference 2+ times in a session, and the agent will offer to save it as a `personal-<topic>.md` steering doc on your machine. These files are gitignored and ALWAYS win over base rules. No extra tooling required — they just work via Kiro's existing steering loader. See `steering/personal-rules-protocol.md` and `skills/personal-rules-management/SKILL.md`.
 
-### Skills (17)
+### Skills (18)
 
 | Source                | Skills                                                                                                                                                                                                                                                                                                                                                      |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Custom (13)           | AWS serverless patterns, CDK infrastructure, React frontend, testing patterns, deploy-on-aws (+ `deploy.sh.template`, `package.json.template`, `gitignore.template`), AWS architecture diagrams (draw.io XML), AWS diagram PNG (awsdac), AWS diagram HTML (self-contained SVG with official icons and a no-overlap layout checker), MCP tool discovery, personal rules management, email template rendering (+ templates), Cognito email migration, `reinvent-stack-toolkit` (for the `reinvent` agent) |
+| Custom (14)           | AWS serverless patterns, CDK infrastructure, React frontend, testing patterns, deploy-on-aws (+ `deploy.sh.template`, `package.json.template`, `gitignore.template`), AWS architecture diagrams (draw.io XML), AWS diagram PNG (awsdac), AWS diagram HTML (self-contained SVG with official icons and a no-overlap layout checker), MCP tool discovery, personal rules management, email template rendering (+ templates), Cognito email migration, `reinvent-stack-toolkit` (for the `reinvent` agent), `amazon-bedrock-gateway` (governing Bedrock inference spend/access/routing via the new, preview-only Amazon Bedrock Gateway — distinct from AgentCore Gateway, loaded by `ai-builder`) |
 | AWS Agent Toolkit (1) | Amazon Bedrock (incl. AgentCore) — the other 14 vendored toolkit skills were retired 2026-07-21; the managed AWS MCP Server now serves them on demand via `aws___retrieve_skill` / Agent SOPs (see `skills/AWS-TOOLKIT-SKILLS-AUDIT.md`)                                                                                                |
 | iOS reference (3)     | Amazon Location Service, Amazon Polly generative voices, Cognito passkey auth (loaded by the `ios` agent)                                                                                                                                                                                                                                                   |
 
