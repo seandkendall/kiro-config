@@ -56,6 +56,7 @@
   "toolsSettings": {
     "subagent": {
       "availableAgents": [
+        "3d-printing",
         "accounting",
         "ai-builder",
         "architect",
@@ -80,6 +81,7 @@
         "web-builder"
       ],
       "trustedAgents": [
+        "3d-printing",
         "accounting",
         "ai-builder",
         "architect",
@@ -106,7 +108,7 @@
     }
   },
   "keyboardShortcut": "ctrl+1",
-  "welcomeMessage": "Master orchestrator ready. I route any task to the right specialist subagent (22 available), generate images and diagrams, and write deploy.sh scripts. What are we building?",
+  "welcomeMessage": "Master orchestrator ready. I route any task to the right specialist subagent (23 available), generate images and diagrams, and write deploy.sh scripts. What are we building?",
   "permissions": {
     "rules": [
       {
@@ -119,6 +121,7 @@
       {
         "capability": "subagent",
         "match": [
+          "3d-printing",
           "accounting",
           "ai-builder",
           "architect",
