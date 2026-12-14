@@ -98,6 +98,9 @@ agents/v2-backup/accounting.json
 agents/v2-backup/personal-*.json
 agents/3d-printing.json
 agents/3d-printing.md
+agents/godaddy.json
+agents/godaddy.md
+skills/godaddy-cli/
 
 # Externally-managed ACP agent configs (machine-specific, auto-generated — e.g. QuickWork)
 agents/*_acp_*.json
