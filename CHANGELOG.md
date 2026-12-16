@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.37.0] - Remove deprecated `iam-mcp-server`, point master and security at the AWS MCP Server's skills, keep master's subagent list in step with real agent files
+
+### Added
+
+- `hooks-bin/sync-master-subagents.sh`: rebuilds the three subagent lists in `agents/master.json`
+  (`availableAgents`, `trustedAgents`, the subagent allow rule) and the "(N available)" count in
+  `welcomeMessage` from the agent files that exist. `--tracked` uses git-tracked agents only (run before
+  committing so local-only agents do not leak), `--check` reports drift, `--verify` fails if a listed
+  subagent has no file or is gitignored
+- `validate.sh` Step 7: runs the `--verify` check so a push is blocked when master.json names a
+  subagent that is not in the repo
+- `agents/master.json`: "AWS SKILLS (AUTO-PULL)" routing rule. Before handling or delegating an AWS task,
+  master searches `agent_skills` with `aws-mcp-server` `search_documentation` and loads the match with
+  `retrieve_skill`, and passes the skill name to the subagent. Nothing is installed locally
+
+### Changed
+
+- `agents/master.json`: `availableAgents`, `trustedAgents` and the subagent allow rule no longer name
+  `3d-printing`, `godaddy` or `accounting`, which exist only on the owner's machine and were never
+  added to GitHub. Add them back locally with the sync script when those agent files exist
+
+### Removed
+
+- `iam-mcp-server` from `agents/security.json`. Every awslabs release fails `list_users`, `get_user` and
+  `create_user` with `ctx Field required` (awslabs/mcp #1463, #4675; fix PRs closed unmerged) and the server
+  is deprecated in favor of the AWS MCP Server. `security.json` now tells the agent to use `run_script` for IAM
+  API calls and the `aws-iam` skill for guidance. `steering/aws-agent-toolkit.md` and `steering/tech.md` updated
+
 ## [0.36.0] - New `amazon-bedrock-gateway` skill for the preview Amazon Bedrock Gateway service
 
 ### Added

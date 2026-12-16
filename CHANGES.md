@@ -694,3 +694,11 @@ changes recorded before handing back to the user. Newest rounds are appended to 
 - Validated with `kiro-cli agent validate` on both `agents/godaddy.json` and `agents/master.json`, and `./validate.sh` (all 28 agents validate, privacy guard confirms none of the new gitignored files leaked into git)
 - Did NOT touch `README.md` or `CHANGELOG.md`, same rationale as the `3d-printing` round
 
+
+## Round 80 — 2026-12-14
+
+- Removed `iam-mcp-server` from `agents/security.json` (upstream `ctx Field required` bug, server deprecated); `security` and `master` now direct IAM work to `aws-mcp-server` `run_script` plus the `aws-iam` skill
+- Added the "AWS SKILLS (AUTO-PULL)" routing rule to `agents/master.json` (search `agent_skills`, then `retrieve_skill`)
+- Removed `3d-printing`, `godaddy` and `accounting` from the subagent lists in `agents/master.json` (local-only agents with no file in the repo)
+- Added `hooks-bin/sync-master-subagents.sh` and `validate.sh` Step 7 so master.json only names agents that exist and are tracked
+- Updated `steering/aws-agent-toolkit.md`, `steering/tech.md`, `steering/AGENTS.md`, `README.md`, `CHANGELOG.md`

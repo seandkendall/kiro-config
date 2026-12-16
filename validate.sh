@@ -167,6 +167,19 @@ fi
 # Done
 # ----------------------------------------------------------------------------
 
+# ----------------------------------------------------------------------------
+# Step 7: master.json subagent lists only name agents that exist in the repo
+# ----------------------------------------------------------------------------
+
+echo ""
+echo "Step 7: master.json subagent lists..."
+if ! SUB_OUT=$("$KIRO/hooks-bin/sync-master-subagents.sh" --verify 2>&1); then
+  echo -e "  ${RED}✗${NC} master.json lists subagents that are missing or local-only:"
+  echo "$SUB_OUT" | sed 's|^|      |'
+  exit 1
+fi
+echo -e "  ${GREEN}✓${NC} master.json only names agents that exist and are tracked"
+
 echo ""
 echo -e "${GREEN}✓ All checks passed. Safe to push.${NC}"
 echo ""

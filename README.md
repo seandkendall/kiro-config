@@ -319,6 +319,7 @@ The default model and settings are in `settings/cli.json`. Key settings:
 
 ## Key Conventions
 
+- **Master's subagent list matches real agent files** — `hooks-bin/sync-master-subagents.sh` rebuilds it; `--tracked` before committing, `validate.sh` Step 7 enforces it
 - **CDK in Python only** — never TypeScript for infrastructure
 - **TypeScript for React frontends only**
 - **deploy.sh is the only deployment method** — no CI/CD pipelines, no git hooks

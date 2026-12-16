@@ -57,9 +57,10 @@ A skill (via `retrieve_skill`) is a markdown workflow guide, not an executable t
 
 This repo's `security.json` and `devops.json` deliberately keep these specialized, still-maintained (none are on AWS Labs' deprecated-servers list) AWS Labs MCP servers alongside `aws-mcp-server`, because each adds real, non-overlapping capability:
 
-- `iam-mcp-server` — task-oriented IAM operations (policy analysis, least-privilege checks) as single tool calls
 - `cloudtrail-mcp-server` — event lookup, user activity analysis, API call tracking, CloudTrail Lake analytics
 - `well-architected-security-mcp-server` — Security Pillar posture evaluation and compliance monitoring as a framework, not just raw API access. Tools: `CheckSecurityServices`, `GetSecurityFindings`, `GetResourceComplianceStatus`, `GetStoredSecurityContext`, `ExploreAwsResources`, `AnalyzeSecurityPosture`
 - `cloudwatch-mcp-server` — alarm-based incident response, metric analysis, log pattern detection as curated tools
+
+**IAM has no dedicated server here.** `iam-mcp-server` was removed: every awslabs release has a bug where `list_users`, `get_user` and `create_user` declare `ctx` with the wrong type and fail with `ctx Field required` (awslabs/mcp issues #1463 and #4675, fix PRs closed unmerged), and AWS has deprecated the server in favor of the AWS MCP Server. For IAM work use `run_script` for the API calls and the `aws-iam` skill (via `search_documentation` with topic `agent_skills`, then `retrieve_skill`) for the guidance.
 
 Before adding a new per-service AWS Labs MCP server to any agent, confirm the general AWS MCP Server's tool set genuinely can't cover the need (check the current tool list above, since it evolves) — don't add one speculatively "to be thorough."
