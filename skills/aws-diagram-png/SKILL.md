@@ -2,6 +2,7 @@
 inclusion: auto
 name: aws-diagram-png
 description: 'Generate AWS architecture diagrams as PNG images with real AWS icons using the awslabs/diagram-as-code (awsdac) CLI. Triggers when user wants a PNG diagram, architecture image, or visual export of AWS infrastructure. Produces publication-ready diagrams following AWS architecture guidelines.'
+version: 1
 ---
 
 # AWS Diagram PNG Generator (awsdac)

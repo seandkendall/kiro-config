@@ -1,6 +1,7 @@
 ---
 name: personal-rules-management
 description: List, edit, consolidate, and delete personal-*.md steering rules. Use when the user asks "what personal rules do I have", "remove my pastel rule", "merge my UI rules", or similar lifecycle requests.
+version: 1
 ---
 
 # Personal Rules Management

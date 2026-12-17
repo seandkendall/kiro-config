@@ -1,6 +1,7 @@
 ---
 name: amazon-polly-generative
 description: 'Amazon Polly Generative Voices. Reference skill (loaded via skill:// from the ios agent).'
+version: 1
 ---
 
 # Amazon Polly Generative Voices

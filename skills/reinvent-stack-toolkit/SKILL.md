@@ -2,6 +2,7 @@
 name: reinvent-stack-toolkit
 description: Technical patterns and known-only-by-live-invocation pitfalls for the reinvent agent's fixed stack. Covers how to wire services correctly; says nothing about what to build. Read this BEFORE writing any code for a new project on this stack. Only fall back to live AWS docs search when a value here looks stale or the project needs something this skill doesn't cover.
 verified: 2026-09-30
+version: 1
 ---
 
 # reinvent Stack Toolkit

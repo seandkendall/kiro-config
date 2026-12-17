@@ -2,6 +2,7 @@
 inclusion: auto
 name: aws-architecture-diagram
 description: 'Generate validated AWS architecture diagrams as draw.io XML using official AWS4 icon libraries. Triggers when user wants to create, generate, or design AWS architecture diagrams, cloud infrastructure diagrams, or system design visuals. Supports codebase analysis and brainstorming modes.'
+version: 1
 ---
 
 # AWS Architecture Diagram Generator

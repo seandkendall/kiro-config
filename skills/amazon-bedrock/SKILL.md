@@ -116,6 +116,7 @@ For full API details and provider-specific body formats, read [model invocation 
 | Diagnose throttling or audit quotas | Quota Health      | [quota health](references/quota-health.md)                     |
 | Track costs by team, model, or tag  | Cost Tracking     | [cost tracking](references/cost-tracking.md)                   |
 | Migrate between Claude generations  | Model Migration   | [migration guide](references/model-migration.md)               |
+| Govern spend/access centrally across teams/users (NOT the same as AgentCore Gateway above) | Bedrock Gateway (preview) | `skills/amazon-bedrock-gateway/SKILL.md` |
 
 ## Knowledge Bases (RAG)
 

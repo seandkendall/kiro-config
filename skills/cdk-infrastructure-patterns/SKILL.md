@@ -1,6 +1,7 @@
 ---
 name: cdk-infrastructure-patterns
 description: AWS CDK Python patterns for stacks, constructs, tagging, cdk-nag, CloudFront, Cognito, S3. Use when writing or reviewing CDK infrastructure code.
+version: 1
 ---
 
 # CDK Infrastructure Patterns

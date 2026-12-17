@@ -1,6 +1,7 @@
 ---
 name: amazon-location-service
 description: 'Amazon Location Service. Reference skill (loaded via skill:// from the ios agent).'
+version: 1
 ---
 
 # Amazon Location Service

@@ -1,6 +1,7 @@
 ---
 name: cognito-email-migration
 description: Runbook for migrating an existing Cognito User Pool from default emails to a custom CustomEmailSender Lambda. Use when an existing app needs to switch from the default Cognito verification / password-reset / MFA emails to brand-matched HTML emails sent via SES.
+version: 1
 ---
 
 # Cognito Email Migration

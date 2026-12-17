@@ -2,6 +2,7 @@
 inclusion: auto
 name: mcp-tool-discovery
 description: How to discover and use MCP tools when you're unsure which one is configured. Triggers when an agent doesn't know whether an MCP tool exists for a task, or when a task description maps to multiple possible MCP servers.
+version: 1
 ---
 
 # MCP Tool Discovery

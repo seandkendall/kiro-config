@@ -1,6 +1,7 @@
 ---
 name: react-frontend-patterns
 description: React 19+, TypeScript, Tailwind CSS, shadcn/ui component patterns, accessibility, forms, state management. Use when building or reviewing React components, pages, or frontend architecture.
+version: 1
 ---
 
 # React Frontend Patterns

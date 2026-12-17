@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.37.1] - Skill cleanup and optimization pass (informed by the ai.engineer "Agent Skills" talk)
+
+### Changed
+
+- `skills/aws-serverless-patterns/SKILL.md`: trimmed the Lambda execution-model selection section
+  (added from re:Invent 2026 research) to a short framework plus a pointer at the managed AWS MCP
+  server's `aws-serverless` skill, which now owns that routing logic live and auto-updating. Kept
+  only the two repo-specific opinions a generic skill wouldn't encode (never provisioned
+  concurrency; SnapStart covers both packaging types)
+- `skills/amazon-bedrock/SKILL.md`: added a missing cross-reference to `amazon-bedrock-gateway` in
+  its capability-routing table (a one-way gap — the gateway skill already pointed back)
+- Standardized a `version: 1` frontmatter field across 16 skills that lacked one, for consistency
+  with the 2 skills that already had it
+
+### Added
+
+- `skills/AWS-TOOLKIT-SKILLS-AUDIT.md`: a "Re-verification (2026-12-16)" section documenting a
+  live re-check of the 2026-07-21 trim decision (still valid, `aws-serverless`/`aws-iam` still
+  retrievable), a new general `aws-cdk` managed skill found (does not obsolete
+  `cdk-infrastructure-patterns`'s repo-specific opinions), and `amazon-bedrock-gateway` added to
+  the custom-skills KEEP list
+
 ## [0.37.0] - Remove deprecated `iam-mcp-server`, point master and security at the AWS MCP Server's skills, keep master's subagent list in step with real agent files
 
 ### Added

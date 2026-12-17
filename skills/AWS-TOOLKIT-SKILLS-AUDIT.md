@@ -1,6 +1,46 @@
 # AWS Agent Toolkit Skills Audit
 
-Date: 2026-06-23
+Date: 2026-06-23 (re-verified 2026-12-16, see "Re-verification" below)
+
+## Re-verification (2026-12-16)
+
+Prompted by a review of the "Stop Rebuilding Agents: Package Domain Expertise as Skills" talk
+(ai.engineer, Barry Zhang & Mahesh Murag) — its core principles (progressive disclosure, skills
+complement MCP rather than duplicate it, treat mature skills like software with versioning) match
+this audit's own original reasoning closely, so this was a good prompt to re-check it rather than
+assume it's still accurate.
+
+- **Confirmed still valid**: live-checked `aws-serverless` and `aws-iam` via `search_documentation`
+  (topic `agent_skills`) — both still exist and are retrievable on demand. The 2026-07-21 trim
+  decision below holds; nothing regressed.
+- **New finding — `aws-serverless` has grown.** It now explicitly "routes serverless requests to a
+  compute form factor" and "decides Event Functions on-demand vs Managed Instances, Web Functions,
+  MicroVMs" — i.e., the Lambda execution-model selection framework this repo's own
+  `aws-serverless-patterns` skill had manually written in from re:Invent 2026 research. **Action
+  taken**: trimmed that section in `aws-serverless-patterns/SKILL.md` to a short pointer at
+  `aws___retrieve_skill` instead of a static (and inevitably staling) write-up, keeping only the
+  two repo-specific opinions a generic skill wouldn't know (no provisioned concurrency, ever;
+  SnapStart covers both packaging types).
+- **New finding — a general `aws-cdk` managed skill now exists** ("best practices, stack
+  architecture, and construct patterns," TypeScript or Python). This does **not** make
+  `cdk-infrastructure-patterns` a new trim candidate — the custom skill's actual content
+  (CDK-Python-ONLY stance, the `deploy.sh`-is-the-only-deployment-method rule, this repo's exact
+  Cognito MFA-off default, the specific Resource Group migration procedure) are this repo's own
+  opinions that a generic managed skill has no way to know or enforce. The original audit's "keep"
+  criterion was never "no managed skill exists on the same general topic" — it was "no managed
+  skill encodes this repo's specific opinions," which still holds.
+- **Added a missing cross-reference**: `amazon-bedrock/SKILL.md`'s capability-routing table didn't
+  mention the newer `amazon-bedrock-gateway` skill at all — a one-way gap (the gateway skill already
+  pointed back). Fixed.
+- **Frontmatter consistency**: standardized a `version: 1` field across the 16 skills that didn't
+  have one (only `amazon-bedrock` and `amazon-bedrock-gateway` had it before). `godaddy-cli` keeps
+  its vendored `version: 0.2.0` unchanged (tracks the upstream GoDaddy skill's own version, not
+  this repo's). `workshop-studio-workshop` already carries its own `metadata.version` (externally
+  managed via Brazil/AIM — not edited here, consistent with it being gitignored and out of this
+  repo's authorship).
+- **No new content found that should be deleted.** Every finding this pass was additive/corrective
+  (a trim of duplicated content, a missing cross-reference, consistency fields) — nothing met the
+  bar for the destructive "requires explicit owner sign-off" path below.
 
 ## Why this audit exists
 
@@ -52,12 +92,18 @@ The managed server can serve equivalents via `aws___retrieve_skill` / Agent SOPs
 
 `cdk-infrastructure-patterns`, `react-frontend-patterns`, `aws-serverless-patterns`,
 `testing-patterns`, `deploy-on-aws`, `deploy.sh.template`, `gitignore.template`,
-`package.json.template`, `aws-architecture-diagram`, `aws-diagram-png`, `mcp-tool-discovery`,
-`email-template-rendering` + `email-templates/`, `cognito-email-migration`,
-`personal-rules-management`, `reinvent-stack-toolkit`.
+`package.json.template`, `aws-architecture-diagram`, `aws-diagram-png`, `aws-diagram-html`,
+`mcp-tool-discovery`, `email-template-rendering` + `email-templates/`, `cognito-email-migration`,
+`cognito-passkey-auth`, `personal-rules-management`, `reinvent-stack-toolkit`,
+`amazon-bedrock-gateway` (added Dec 2026, preview-only Bedrock Gateway service, not yet in the
+managed server's registry at all since it isn't publicly documented yet).
 
 These encode this repo's opinions (CDK-Python-only, deploy.sh contract, custom email
 standards, personal-rules protocol) and have **no managed-server equivalent**. Keep all.
+
+Not in this list: `godaddy-cli` (vendored from GoDaddy's own official agent skill, a different
+vendor entirely, not an AWS Agent Toolkit skill or audit candidate) and `workshop-studio-workshop`
+(externally managed via Brazil/AIM, gitignored, not authored in this repo).
 
 `cypress-to-playwright-migration.md` and its companion Playwright/Cypress migration templates
 (`playwright-fixtures.template.ts`, etc.) were removed — the Cypress→Playwright migration is

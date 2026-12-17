@@ -2,6 +2,7 @@
 inclusion: auto
 name: aws-diagram-html
 description: 'Generate a polished, self-contained HTML architecture diagram (inline SVG) with real official AWS Architecture Icons, hand-routed orthogonal connectors that never cross or overlap, numbered flow steps, and an observability panel. Triggers when the user asks for a nice looking diagram, an HTML diagram, a diagram to open in the browser, or a diagram with no overlapping lines and real AWS icons.'
+version: 1
 ---
 
 # AWS Diagram HTML (SVG, official icons, no overlapping lines)

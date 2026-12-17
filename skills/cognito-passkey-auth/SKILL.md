@@ -1,6 +1,7 @@
 ---
 name: cognito-passkey-auth
 description: 'Amazon Cognito — Custom UI with Passkeys, Social Login & Face ID. Reference skill (loaded via skill:// from the ios agent).'
+version: 1
 ---
 
 # Amazon Cognito — Custom UI with Passkeys, Social Login & Face ID

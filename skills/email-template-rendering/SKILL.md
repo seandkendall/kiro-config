@@ -1,6 +1,7 @@
 ---
 name: email-template-rendering
 description: Build pipelines for email templates — CSS inlining, Jinja2/Mustache/MJML rendering, plain-text alternatives, cross-client testing. Use when implementing the build step for transactional email templates following email-standards.md.
+version: 1
 ---
 
 # Email Template Rendering

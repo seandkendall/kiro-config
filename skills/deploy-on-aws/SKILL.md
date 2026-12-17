@@ -2,6 +2,7 @@
 inclusion: auto
 name: deploy-on-aws
 description: 'Deploy applications to AWS via deploy.sh. Triggers on phrases like: deploy to AWS, deploy.sh, build me a deploy script, host on AWS, run this on AWS, AWS architecture, estimate AWS cost, generate infrastructure. Analyzes any codebase and deploys to optimal AWS services.'
+version: 1
 ---
 
 # Deploy on AWS

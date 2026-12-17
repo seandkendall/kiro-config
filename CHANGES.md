@@ -694,7 +694,6 @@ changes recorded before handing back to the user. Newest rounds are appended to 
 - Validated with `kiro-cli agent validate` on both `agents/godaddy.json` and `agents/master.json`, and `./validate.sh` (all 28 agents validate, privacy guard confirms none of the new gitignored files leaked into git)
 - Did NOT touch `README.md` or `CHANGELOG.md`, same rationale as the `3d-printing` round
 
-
 ## Round 80 — 2026-12-14
 
 - Removed `iam-mcp-server` from `agents/security.json` (upstream `ctx Field required` bug, server deprecated); `security` and `master` now direct IAM work to `aws-mcp-server` `run_script` plus the `aws-iam` skill
@@ -702,3 +701,18 @@ changes recorded before handing back to the user. Newest rounds are appended to 
 - Removed `3d-printing`, `godaddy` and `accounting` from the subagent lists in `agents/master.json` (local-only agents with no file in the repo)
 - Added `hooks-bin/sync-master-subagents.sh` and `validate.sh` Step 7 so master.json only names agents that exist and are tracked
 - Updated `steering/aws-agent-toolkit.md`, `steering/tech.md`, `steering/AGENTS.md`, `README.md`, `CHANGELOG.md`
+
+## Round 81 — 2026-12-17 10:38:42 -06:00
+
+- Reviewed the "Stop Rebuilding Agents: Package Domain Expertise as Skills" talk (ai.engineer, Barry Zhang & Mahesh Murag) at the user's request, scoped strictly to skill cleanup/optimization (confirmed with the user upfront that nothing in this round touches agents, steering, or README)
+- Surveyed all 18 skill directories for size, structure, and progressive-disclosure quality against the talk's principles. Confirmed `amazon-bedrock` (20 files, 17 references) and `workshop-studio-workshop` (158 files, real scripts/tests) are already good examples of progressive disclosure, not bloat; confirmed the three AWS diagram skills' descriptions are already well-differentiated (draw.io XML vs. HTML/SVG vs. PNG) with no trigger ambiguity
+- Live-reverified `skills/AWS-TOOLKIT-SKILLS-AUDIT.md`'s 2026-07-21 trim decision against the managed AWS MCP server via `search_documentation`/`agent_skills`: confirmed `aws-serverless` and `aws-iam` are still retrievable on demand, no regression
+- Found that the managed `aws-serverless` skill has grown to own the Lambda execution-model routing logic (On-Demand/Durable Functions/Managed Instances/Web Functions/MicroVMs) that `aws-serverless-patterns/SKILL.md` had manually written in from re:Invent 2026 research two rounds ago. Trimmed that section to a short framework plus a pointer at `aws___retrieve_skill`, keeping only the two repo-specific opinions a generic managed skill wouldn't know (never provisioned concurrency; SnapStart covers both packaging types) — avoids maintaining a static copy of logic AWS's own skill already keeps current automatically
+- Found a new general `aws-cdk` managed skill exists but does NOT make `cdk-infrastructure-patterns` a trim candidate — confirmed the custom skill's content (CDK-Python-only stance, the `deploy.sh`-is-the-only-deployment-method rule, this repo's exact defaults) are repo-specific opinions no generic skill encodes; updated the audit to make this reasoning explicit for future reviews
+- Fixed a one-way cross-reference gap: `amazon-bedrock-gateway/SKILL.md` already pointed back to `amazon-bedrock`, but `amazon-bedrock/SKILL.md`'s capability-routing table never mentioned the gateway skill. Added the missing row
+- Standardized a `version: 1` frontmatter field across the 16 skills that lacked one (only `amazon-bedrock`/`amazon-bedrock-gateway` had it before), per the talk's "treat mature skills like software" point on versioning. Left `godaddy-cli`'s vendored `version: 0.2.0` (tracks upstream) and `workshop-studio-workshop`'s externally-managed `metadata.version` (Brazil/AIM, gitignored, not authored here) untouched
+- Updated `skills/AWS-TOOLKIT-SKILLS-AUDIT.md` with a full "Re-verification (2026-12-16)" section documenting all of the above, and added `amazon-bedrock-gateway` to its custom-skills KEEP list (with a note that `godaddy-cli` and `workshop-studio-workshop` are intentionally excluded from this specific AWS-Agent-Toolkit-scoped audit)
+- Found nothing that met the bar for deletion — every finding was additive/corrective, so the audit's existing "deletion requires explicit owner sign-off" policy was never triggered
+- Validated frontmatter integrity on all 16 edited files (clean `---`-delimited blocks, no corruption) and ran `./validate.sh` (all checks pass, only the pre-existing `settings/cli.json` drift remains uncommitted as usual)
+- Did not touch `README.md`, `agents/*.json`, or any steering doc — this round stayed entirely within `skills/`, as confirmed with the user before starting
+
