@@ -51,7 +51,8 @@
     "skill://~/.kiro/skills/react-frontend-patterns/SKILL.md",
     "skill://~/.kiro/skills/aws-serverless-patterns/SKILL.md",
     "skill://~/.kiro/skills/testing-patterns/SKILL.md",
-    "skill://~/.kiro/skills/mcp-tool-discovery/SKILL.md"
+    "skill://~/.kiro/skills/mcp-tool-discovery/SKILL.md",
+    "skill://~/.kiro/skills/mcp-builder/SKILL.md"
   ],
   "toolsSettings": {
     "subagent": {

@@ -5,6 +5,52 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.38.0] - Vendored two skills from anthropics/skills
+
+### Added
+
+- `skills/frontend-design/SKILL.md` + `LICENSE.txt`: aesthetic-direction guidance (palette,
+  typography, motion, an "AI-generated design tells" checklist, and a writing/copy section) for
+  `frontend`/`web-builder` UI work. Vendored from Anthropic's public `anthropics/skills` repo
+  (Apache 2.0), with a Kiro-usage section added pointing at `react-frontend-patterns` for
+  component/accessibility mechanics and noting that a saved personal UI-style rule overrides this
+  skill's generic-defaults checklist. Wired into `agents/frontend.json`'s `resources`
+- `skills/mcp-builder/SKILL.md` + `reference/mcp_best_practices.md` + `LICENSE.txt`: a four-phase
+  guide (research/plan, implement, review/test, evaluate) for building a *new* MCP server
+  (Python/FastMCP or Node/TypeScript SDK) from scratch, for when this repo's agents need to wrap
+  an external API that has no existing MCP server. Vendored from the same repo, trimmed: dropped
+  the three large per-language implementation-guide files and the evaluation-guide file (all
+  SDK-API-surface-specific and prone to drifting stale) in favor of pointing at the live SDK docs,
+  the same URLs the original skill already told you to fetch first. Kept the stable,
+  protocol-level `mcp_best_practices.md` reference verbatim. Wired into `agents/master.json`'s
+  `resources`, alongside its sibling `mcp-tool-discovery` (which covers using an existing server,
+  not building a new one)
+- README.md: skill count 18 → 20; added an "Anthropic `skills` repo (2)" row to the skills table
+
+### Evaluated and skipped (from the same 20-skill `anthropics/skills` repo)
+
+- `skill-creator`: a meta-skill for authoring/benchmarking skills, but its evaluation loop
+  (`eval-viewer`, recursive sub-Claude runs, "Cowork") is Claude-Code/Claude.ai-specific
+  infrastructure that doesn't run in this environment; this repo's own lightweight audit process
+  (`skills/AWS-TOOLKIT-SKILLS-AUDIT.md`, the Round 81 cleanup pass) already covers skill lifecycle
+- `claude-api`: conflicts with this repo's Bedrock-first stance — it guides calling Claude via the
+  direct Anthropic API/SDK, which `steering/security-policies.md` and the `amazon-bedrock` skill
+  route through Bedrock instead; adopting it risks misdirecting future agents to the wrong endpoint
+- `webapp-testing`: raw-Playwright-script reconnaissance that duplicates this repo's `@playwright/mcp`
+  server already configured on `frontend`/`testing`/`web-builder`, and would introduce a second,
+  MCP-bypassing way to drive a browser against `steering/mcp-server-preference.md`
+- `docx`, `pptx`, `xlsx`, `pdf`: legitimate Office-file generation, but need LibreOffice, pandoc,
+  and Poppler installed locally plus a preinstalled npm `docx` package assumption that doesn't hold
+  outside Anthropic's own sandboxed runtime; no current subagent need. Worth revisiting if a future
+  task wants Word/Excel/PowerPoint/PDF output from `docs` or `architect`
+- `doc-coauthoring`: a decent structured interactive doc-drafting workflow, but leans on
+  Claude.ai-specific connectors (Slack/Teams/SharePoint) this repo would route through its own
+  subagents instead, and overlaps with how `docs` already works; lower priority
+- `canvas-design`, `theme-factory`, `web-artifacts-builder`, `algorithmic-art`, `slack-gif-creator`:
+  Claude.ai-artifact-rendering or general creative skills, not a fit for an AWS infra/dev config
+- `brand-guidelines`, `academy-guide`, `internal-comms`, `discernment-nudge`: Anthropic-internal
+  content (their own brand/Academy/comms conventions), not applicable to this repo's domain
+
 ## [0.37.1] - Skill cleanup and optimization pass (informed by the ai.engineer "Agent Skills" talk)
 
 ### Changed
