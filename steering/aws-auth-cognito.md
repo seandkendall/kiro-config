@@ -39,6 +39,7 @@ description: 'Cognito authentication standards: custom login/registration/reset 
 - Do NOT override `password_policy` on the `UserPool` construct unless a developer explicitly requests different rules.
 - If a developer asks for different requirements, apply exactly what they specify — don't guess a "more secure" policy on your own initiative.
 - This mirrors the DynamoDB-encryption and MFA defaults elsewhere in this config: omit the override, trust the service default, unless explicitly told to change it.
+- This is the account's complexity *policy* (what a password must contain), not a literal password *value*. Whenever code — not the end user — actually sets a password value (a temporary password on `AdminCreateUser`/`AdminSetUserPassword`, a demo account's password, a seed/test password), see `security-policies.md` → "Authentication" for the mandatory character set (alphanumeric plus `!` only, no other symbol).
 
 **Passkey Relying Party ID (MANDATORY — prevents "No relying party Id or domain configured for the user pool")** - This error means the `UserPool` construct never received a passkey relying-party (RP) ID — it has no default, so passkey auth is unusable until set explicitly:
 

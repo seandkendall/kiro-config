@@ -5,6 +5,49 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.39.0] - React: always latest; mandatory default-password character set
+
+### Changed
+
+- `steering/tech.md`: React guidance changed from a pinned floor (`19+`) to "always the latest
+  stable release" (19.3.1 as of writing), with the same upgrade-old-projects-during-maintenance
+  policy this file already uses for React Router v8. Updated the frontmatter `description` to
+  match
+- `agents/frontend.json`: `prompt`'s `CORE STACK` line and `welcomeMessage` updated to the same
+  "always latest" phrasing instead of `React 19+`
+- `agents/accounting.json` (local-only): `React 18+` → "always latest" — this one was stale even
+  under the old floor-based wording
+- `skills/react-frontend-patterns/SKILL.md`: `description` frontmatter updated to "always latest"
+- `skills/deploy-on-aws/references/package.json.template`: comments updated to "always latest";
+  bumped the pinned `react`/`react-dom` to `^19.3.1` and `@types/react`/`@types/react-dom` to
+  `^19.3.4`/`^19.3.0` (current npm `latest` dist-tags as of this change); reworded the "HEADS UP"
+  migration note now that the React 18→19 jump it referenced is already the template's baseline
+
+### Added
+
+- `steering/security-policies.md` → "Authentication": new mandatory rule — whenever this
+  repo's own code (not the end user) sets an actual password value (a Cognito
+  `AdminCreateUser`/`AdminSetUserPassword` temporary password, a demo/shared-login account
+  password, a seed/fixture password for tests or sample data, or any other default), restrict it
+  to alphanumeric characters plus exactly one symbol, `!` — never any other special character.
+  Rationale: `!` alone satisfies Cognito's default complexity policy while avoiding
+  shell-escaping, URL-encoding, CSV/JSON-escaping, and regex-special-character pitfalls once that
+  password is embedded in a script, SSM parameter, `.env` file, `curl` command, or Playwright
+  fixture. Does not constrain a password an end user chooses for themselves
+- `steering/aws-auth-cognito.md` → "Password Policy": added a note distinguishing the account's
+  complexity *policy* (this section) from a literal password *value* our code sets, pointing to
+  the new `security-policies.md` rule for the latter
+
+### Reviewed, no change needed
+
+- Deep-reviewed every `steering/*.md`, `agents/*.json`, and `skills/**/SKILL.md` (and templates)
+  for a pinned React version number or a literal default-password example. No other file pins a
+  specific React version (the rest reference React generically, which already resolves through
+  `tech.md`'s canonical guidance), and no other file sets a literal default password value.
+  `agents/quickwork_acp_kiro.json`/`.bak` were left untouched — externally-managed ACP configs,
+  never authored here. `skills/workshop-studio-workshop/` was left untouched — externally-managed
+  Brazil/AIM package, not authored here
+
 ## [0.38.0] - Vendored two skills from anthropics/skills
 
 ### Added

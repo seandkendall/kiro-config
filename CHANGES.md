@@ -727,3 +727,19 @@ changes recorded before handing back to the user. Newest rounds are appended to 
 - Updated `CHANGELOG.md` with a new `[0.38.0]` entry listing the two additions and the full skip list with reasons
 - Ran `./validate.sh` (all 7 steps pass) after the `agents/master.json` and `agents/frontend.json` edits
 
+## Round 83 — 2026-12-20 16:29:04 -06:00
+
+- Deep-reviewed every file under `steering/`, `agents/`, and `skills/` for two mandatory rules the user gave: React must always target the latest stable release (not a pinned floor like `19+`), and any default password this repo's own code ever sets must be alphanumeric plus exactly one symbol (`!`) and no other special character
+- Verified the actual current npm `latest` dist-tags before writing any number down: `react@19.3.1`, `react-dom@19.3.1`, `@types/react@19.3.4`, `@types/react-dom@19.3.0`
+- Updated `steering/tech.md` (the canonical stack reference): React guidance changed from `19+` to "always the latest stable release," with the same upgrade-old-projects-during-maintenance policy already used for React Router v8; updated its frontmatter `description` to match
+- Updated `agents/frontend.json` (`prompt`'s `CORE STACK` line and `welcomeMessage`) and `skills/react-frontend-patterns/SKILL.md` (`description`) from `React 19+` to the same "always latest" phrasing
+- Updated `agents/accounting.json` (local-only, gitignored, but still part of "ALL ~/.kiro configs" per the user's request) from the more stale `React 18+` to "always latest"
+- Updated `skills/deploy-on-aws/references/package.json.template`: comments reworded to "always latest"; bumped the pinned `react`/`react-dom`/`@types/react`/`@types/react-dom` versions to the current npm `latest` tags; reworded the dated "HEADS UP" migration note now that the React 18→19 jump it warned about is already this template's baseline
+- Confirmed no other steering/agent/skill file pins a specific React version number — everything else references React generically and resolves through `tech.md`'s canonical guidance, so no further edits were needed there
+- Added a new mandatory rule to `steering/security-policies.md` → "Authentication": any default/generated password this repo's own code sets (Cognito `AdminCreateUser`/`AdminSetUserPassword` temporary passwords, demo/shared-login accounts, seed/fixture passwords) must use only alphanumeric characters plus the single symbol `!` — chosen because `!` alone still satisfies Cognito's default complexity policy while avoiding shell/URL/CSV/JSON/regex escaping pitfalls once the password is embedded in a script, SSM parameter, `.env` file, `curl` command, or Playwright fixture
+- Cross-referenced that new rule from `steering/aws-auth-cognito.md` → "Password Policy," distinguishing the account's complexity *policy* (that section) from a literal password *value* our code sets (the new rule)
+- Searched for any existing literal default-password example that would need fixing to match the new rule (Cognito email templates, `cognito-email-handler.py`, `cognito-passkey-auth` skill, test/data agent configs) — found none; every existing password reference in this repo is either a policy/complexity setting or a user-entered value, not a system-generated literal, so the new rule has nothing to retrofit, only future code to govern
+- Left `agents/quickwork_acp_kiro.json`/`.bak` (externally-managed ACP configs) and `skills/workshop-studio-workshop/` (externally-managed Brazil/AIM package) untouched — neither is authored in this repo
+- Updated `CHANGELOG.md` with a new `[0.39.0]` entry
+- Ran `./validate.sh` after all edits
+

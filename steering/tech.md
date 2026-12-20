@@ -1,14 +1,14 @@
 ---
 inclusion: always
 name: tech
-description: 'Technology stack: React 19+/TypeScript strict + Tailwind + shadcn/ui + Vite, React Router v8, Python 3.14 Lambda + CDK Python, DynamoDB, API Gateway, AppSync, Cognito, CloudFront, S3, Kiro CLI 2.34.0+ tooling. Use as the canonical reference for which libraries, services, and versions to use.'
+description: 'Technology stack: React (always latest stable — 19.3.x as of writing)/TypeScript strict + Tailwind + shadcn/ui + Vite, React Router v8, Python 3.14 Lambda + CDK Python, DynamoDB, API Gateway, AppSync, Cognito, CloudFront, S3, Kiro CLI 2.34.0+ tooling. Use as the canonical reference for which libraries, services, and versions to use.'
 ---
 
 # Technology Stack
 
 ## Frontend
 
-- React 19+ with TypeScript
+- **React — always the latest stable release** for web apps and websites (mandatory — 19.3.1 as of writing; verify the current version with `npm view react version` or Context7 before scaffolding a new project, rather than assuming this number is still current). With TypeScript. If an existing project is on an older major/minor, upgrade it to latest during the next daily-maintenance pass unless there's a documented, specific reason it can't be upgraded yet (e.g., a blocking incompatible dependency) — note that reason in the project's own docs if you hit one, don't just silently stay behind. This mirrors the React Router v8 upgrade policy below.
 - Tailwind CSS for styling
 - shadcn/ui component library (prefer over custom implementations for: Button, Dialog, AlertDialog, DropdownMenu, Form, Input, Select, Table, Tabs, Toast, Tooltip)
 - Vite for build tooling
